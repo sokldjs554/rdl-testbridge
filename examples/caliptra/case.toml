@@ -1,0 +1,17 @@
+[input]
+base = ["upstream/base/axi_dma_reg.rdl"]
+head = ["upstream/head/axi_dma_reg.rdl"]
+top = "axi_dma_reg"
+
+[consumer]
+file = "test_dma_block_size.py"
+callable = "check_value"
+entity = "axi_dma_reg.block_size"
+observed_accepts = [128, 256]
+sources = [
+    "upstream/base/smoke_test_dma.c",
+    "upstream/base/soc_ifc.c",
+    "upstream/head/smoke_test_dma.c",
+    "upstream/head/soc_ifc.c",
+    "upstream/head/axi_dma_ctrl.sv",
+]

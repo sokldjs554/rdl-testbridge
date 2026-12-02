@@ -1,0 +1,18 @@
+diff --git a/test_pwm_trip.py b/test_pwm_trip.py
+index 8ceb20decaa3d436ba26bce379948ffc2d1ddfdf..c99b898da6d73e9118fa7d400f311d2908ea7b40
+--- a/test_pwm_trip.py
++++ b/test_pwm_trip.py
+@@ -79,3 +79,13 @@
+ 
+ def test_reset_leaves_fault_clear():
+     assert _observation(-1) == (False, 0, 0)
++
++
++def test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0():
++    result = check_value(0x0, False)
++    assert result is None or result is True
++
++
++def test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1():
++    result = check_value(0x1, True)
++    assert result is None or result is True

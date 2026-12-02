@@ -1,0 +1,39 @@
+{
+  "after": {
+    "collected": [
+      "test_pwm_trip.py::test_reset_leaves_fault_clear",
+      "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0",
+      "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1"
+    ],
+    "failed": [
+      "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0",
+      "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1"
+    ],
+    "passed": [
+      "test_pwm_trip.py::test_reset_leaves_fault_clear"
+    ],
+    "returncode": 1,
+    "skipped": [],
+    "stdout": ".FF                                                                      [100%]\n=================================== FAILURES ===================================\n_______________ test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0 _______________\ntest_pwm_trip.py:85: in test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0\n    result = check_value(0x0, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^\ntest_pwm_trip.py:77: in check_value\n    assert observed == expected, f\"FLTTRIG={value}: expected (flag,pulses,high_cycles)={expected}, observed {observed}\"\nE   AssertionError: FLTTRIG=0: expected (flag,pulses,high_cycles)=(False, 0, 0), observed (True, 1, 1)\nE   assert (True, 1, 1) == (False, 0, 0)\nE     \nE     At index 0 diff: True != False\nE     Use -v to get more diff\n_______________ test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1 _______________\ntest_pwm_trip.py:90: in test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1\n    result = check_value(0x1, True)\n             ^^^^^^^^^^^^^^^^^^^^^^\ntest_pwm_trip.py:77: in check_value\n    assert observed == expected, f\"FLTTRIG={value}: expected (flag,pulses,high_cycles)={expected}, observed {observed}\"\nE   AssertionError: FLTTRIG=1: expected (flag,pulses,high_cycles)=(True, 1, 1), observed (False, 0, 0)\nE   assert (False, 0, 0) == (True, 1, 1)\nE     \nE     At index 0 diff: False != True\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0 - A...\nFAILED test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1 - A...\n2 failed, 1 passed in 0.58s\n"
+  },
+  "baseline": {
+    "collected": [
+      "test_pwm_trip.py::test_reset_leaves_fault_clear"
+    ],
+    "failed": [],
+    "passed": [
+      "test_pwm_trip.py::test_reset_leaves_fault_clear"
+    ],
+    "returncode": 0,
+    "skipped": [],
+    "stdout": ".                                                                        [100%]\n1 passed in 0.18s\n"
+  },
+  "generated_tests": [
+    "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0",
+    "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1"
+  ],
+  "returncode": 1,
+  "stage": "after",
+  "status": "failed",
+  "stdout": ".FF                                                                      [100%]\n=================================== FAILURES ===================================\n_______________ test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0 _______________\ntest_pwm_trip.py:85: in test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0\n    result = check_value(0x0, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^\ntest_pwm_trip.py:77: in check_value\n    assert observed == expected, f\"FLTTRIG={value}: expected (flag,pulses,high_cycles)={expected}, observed {observed}\"\nE   AssertionError: FLTTRIG=0: expected (flag,pulses,high_cycles)=(False, 0, 0), observed (True, 1, 1)\nE   assert (True, 1, 1) == (False, 0, 0)\nE     \nE     At index 0 diff: True != False\nE     Use -v to get more diff\n_______________ test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1 _______________\ntest_pwm_trip.py:90: in test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1\n    result = check_value(0x1, True)\n             ^^^^^^^^^^^^^^^^^^^^^^\ntest_pwm_trip.py:77: in check_value\n    assert observed == expected, f\"FLTTRIG={value}: expected (flag,pulses,high_cycles)={expected}, observed {observed}\"\nE   AssertionError: FLTTRIG=1: expected (flag,pulses,high_cycles)=(True, 1, 1), observed (False, 0, 0)\nE   assert (False, 0, 0) == (True, 1, 1)\nE     \nE     At index 0 diff: False != True\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0 - A...\nFAILED test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1 - A...\n2 failed, 1 passed in 0.58s\n"
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "accepted": false,
+    "reason": "unsigned minimum, outside head rule, lower neighbor",
+    "value": 0
+  },
+  {
+    "accepted": true,
+    "reason": "unsigned maximum, explicit set member",
+    "value": 1
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "repository": "https://github.com/maxxseminario/VestaRV",
+  "commit": "362ef5ffe5925f514dd98d9e61061b0fcc99dfab",
+  "files": {
+    "upstream/LICENSE": {
+      "path": "LICENSE",
+      "sha256": "f0bb081a138defbc2291bdf337dc40587b9ad0f1bcb8de56dc7ca34029963685"
+    },
+    "upstream/head/pwm.rdl": {
+      "path": "hdl/common/regs/rdl/pwm.rdl",
+      "sha256": "0bac0c95095f5f661064b678dc4e4afc1ce951de9ea66800869de6ba7bc5057f"
+    },
+    "upstream/head/vesta_udp.rdl": {
+      "path": "hdl/common/regs/rdl/vesta_udp.rdl",
+      "sha256": "0386bfd1f4278505f6b98fe9a00b741aae76fc9838723a25807f23b98df39999"
+    },
+    "upstream/rtl/constants.vhd": {
+      "path": "hdl/common/constants.vhd",
+      "sha256": "b7a3ce2b12502e24500fbf16cbcfee22327baadf9fb551c3b81657c0a8f3c1ed"
+    },
+    "upstream/rtl/pwm_regs_pkg.vhd": {
+      "path": "hdl/common/regs/vhdl/pwm_regs_pkg.vhd",
+      "sha256": "e39bfaa1671ebc213b6a5a5bbed1f0b01a34fcd3c98bc4d7b9126f1d74291f1a"
+    },
+    "upstream/rtl/periph_regs.vhd": {
+      "path": "hdl/common/periph_regs.vhd",
+      "sha256": "ca5ef710b7a21fbb6978ee32e7d382cc0c4956134bd1aa6bc4f04a054d1c2266"
+    },
+    "upstream/rtl/PWM.vhd": {
+      "path": "hdl/common/periph/PWM.vhd",
+      "sha256": "5a5d4c062a738bdd4ac4b0686210f924d6b3dfb506e2cdac10f11599c0d41836"
+    },
+    "upstream/tb/periph_tb_pkg.vhd": {
+      "path": "hdl/common/tb/periph_tb_pkg.vhd",
+      "sha256": "2b4d23118431e158eb99c4f6e90bb79750ff1b370992735cfa08fbec1eabcfe1"
+    },
+    "upstream/tb/pwm_bfm_pkg.vhd": {
+      "path": "hdl/common/tb/pwm_bfm_pkg.vhd",
+      "sha256": "0304cd14f47c1ada101da537649c2a3601fc784d2b63e36cf8247cfa94ea9f7c"
+    },
+    "upstream/tb/PWM_tb.vhd": {
+      "path": "hdl/common/tb/PWM_tb.vhd",
+      "sha256": "af585e90ea3de48b4753a4bdd03f53d1d742630baba5769d6db0d6ccfb7ac915"
+    }
+  }
+}

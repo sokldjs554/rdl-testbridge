@@ -1,0 +1,108 @@
+diff --git a/test_dma_block_size.py b/test_dma_block_size.py
+index b5549ec15092c6c8d0419b7fe3afc4ead77d1383..e106f3d09097e3a852f8dc1e79d53300776aa14a
+--- a/test_dma_block_size.py
++++ b/test_dma_block_size.py
+@@ -72,3 +72,103 @@
+ 
+ def test_zero_uses_default_transfer_mode():
+     check_value(0, True)
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0():
++    result = check_value(0x0, True)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1():
++    result = check_value(0x1, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3():
++    result = check_value(0x3, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4():
++    result = check_value(0x4, True)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5():
++    result = check_value(0x5, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7():
++    result = check_value(0x7, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8():
++    result = check_value(0x8, True)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9():
++    result = check_value(0x9, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf():
++    result = check_value(0xf, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10():
++    result = check_value(0x10, True)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11():
++    result = check_value(0x11, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f():
++    result = check_value(0x1f, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20():
++    result = check_value(0x20, True)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21():
++    result = check_value(0x21, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f():
++    result = check_value(0x3f, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40():
++    result = check_value(0x40, True)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41():
++    result = check_value(0x41, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80():
++    result = check_value(0x80, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100():
++    result = check_value(0x100, False)
++    assert result is None or result is True
++
++
++def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff():
++    result = check_value(0xfff, False)
++    assert result is None or result is True

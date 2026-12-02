@@ -1,0 +1,40 @@
+{
+  "caliptra": {
+    "vectors": 20,
+    "cosmetic": "no_patch",
+    "runs": {
+      "head": {
+        "baseline_passed": 1,
+        "patched_passed": 21,
+        "failed": []
+      },
+      "base": {
+        "baseline_passed": 1,
+        "patched_passed": 19,
+        "failed": [
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80"
+        ]
+      }
+    }
+  },
+  "second-ip": {
+    "vectors": 2,
+    "cosmetic": "no_patch",
+    "runs": {
+      "upstream": {
+        "baseline_passed": 1,
+        "patched_passed": 3,
+        "failed": []
+      },
+      "stale": {
+        "baseline_passed": 1,
+        "patched_passed": 1,
+        "failed": [
+          "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0",
+          "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1"
+        ]
+      }
+    }
+  }
+}

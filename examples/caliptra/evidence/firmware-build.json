@@ -1,0 +1,57 @@
+{
+  "upstream": "chipsalliance/caliptra-rtl@83423edead28c1fc47af892242d20927ac4c74b9",
+  "adams_bridge": "516c78c58df04925576cec2cb1ad6bb25bd949c2",
+  "consumer": "src/integration/test_suites/smoke_test_dma/smoke_test_dma.c",
+  "compiler": "xPack RISC-V Embedded GCC 14.2.0-3",
+  "simulator_available": "Verilator 5.032",
+  "firmware_makefile": "tools/scripts/Makefile",
+  "make_args": [
+    "GCC_PREFIX=riscv-none-elf",
+    "TESTNAME=smoke_test_dma",
+    "PLAYBOOK_RANDOM_SEED=1"
+  ],
+  "make_steps": [
+    [
+      "caliptra_isr.o",
+      "aes.o"
+    ],
+    [
+      "BUILD_CFLAGS=-Os",
+      "verilator"
+    ]
+  ],
+  "vectors": 20,
+  "patch_sha256": "5f795320271c572cae58439a06d09143840c53d66c763c8059ac5a1b31f6fe8e",
+  "rows": [
+    {
+      "version": "original",
+      "C_sha256": "0ae35d772e6ea10b607f33cb43284abe5a99794f7194737b80fb4fdc8efb16b2",
+      "program_hex_sha256": "836c54d35bf592352bdcb15b7d0b2dc085cdc3a89b4eb9c03f6d1a1ad701230d",
+      "ELF_format": "32-bit RISC-V",
+      "size_bytes": {
+        "text": 65546,
+        "data": 24624,
+        "bss": 384
+      },
+      "firmware": "linked",
+      "SoC_simulation": "not run",
+      "make_exit": 2,
+      "last_error": "make: *** No rule to make target '/Axi4PC.sv', needed by 'verilator-build'.  Stop."
+    },
+    {
+      "version": "patched",
+      "C_sha256": "0393921c08782050ba914174d4c696b4f20cab0b0846ad1ecd1d8bb6ba22282f",
+      "program_hex_sha256": "ac593ad0dddb6e2a763bea46c92ddfb44d7901f8251de3bce4cd046d09ad7fce",
+      "ELF_format": "32-bit RISC-V",
+      "size_bytes": {
+        "text": 65702,
+        "data": 24704,
+        "bss": 384
+      },
+      "firmware": "linked",
+      "SoC_simulation": "not run",
+      "make_exit": 2,
+      "last_error": "make: *** No rule to make target '/Axi4PC.sv', needed by 'verilator-build'.  Stop."
+    }
+  ]
+}

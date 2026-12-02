@@ -1,0 +1,93 @@
+{
+  "after": {
+    "collected": [
+      "test_dma_block_size.py::test_zero_uses_default_transfer_mode",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff"
+    ],
+    "failed": [
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80"
+    ],
+    "passed": [
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff",
+      "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+    ],
+    "returncode": 1,
+    "skipped": [],
+    "stdout": "..................FF.                                                    [100%]\n=================================== FAILURES ===================================\n____________ test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80 _____________\ntest_dma_block_size.py:163: in test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80\n    result = check_value(0x80, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^^\ntest_dma_block_size.py:70: in check_value\n    assert observed == accepted, f\"{revision}: block_size={value}, expected {accepted}, RTL={observed}\"\nE   AssertionError: base: block_size=128, expected False, RTL=True\nE   assert True == False\n____________ test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100 ____________\ntest_dma_block_size.py:168: in test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100\n    result = check_value(0x100, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_dma_block_size.py:70: in check_value\n    assert observed == accepted, f\"{revision}: block_size={value}, expected {accepted}, RTL={observed}\"\nE   AssertionError: base: block_size=256, expected False, RTL=True\nE   assert True == False\n=========================== short test summary info ============================\nFAILED test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80\nFAILED test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100\n2 failed, 19 passed in 0.06s\n"
+  },
+  "baseline": {
+    "collected": [
+      "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+    ],
+    "failed": [],
+    "passed": [
+      "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+    ],
+    "returncode": 0,
+    "skipped": [],
+    "stdout": ".                                                                        [100%]\n1 passed in 0.02s\n"
+  },
+  "generated_tests": [
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff"
+  ],
+  "returncode": 1,
+  "stage": "after",
+  "status": "failed",
+  "stdout": "..................FF.                                                    [100%]\n=================================== FAILURES ===================================\n____________ test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80 _____________\ntest_dma_block_size.py:163: in test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80\n    result = check_value(0x80, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^^\ntest_dma_block_size.py:70: in check_value\n    assert observed == accepted, f\"{revision}: block_size={value}, expected {accepted}, RTL={observed}\"\nE   AssertionError: base: block_size=128, expected False, RTL=True\nE   assert True == False\n____________ test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100 ____________\ntest_dma_block_size.py:168: in test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100\n    result = check_value(0x100, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_dma_block_size.py:70: in check_value\n    assert observed == accepted, f\"{revision}: block_size={value}, expected {accepted}, RTL={observed}\"\nE   AssertionError: base: block_size=256, expected False, RTL=True\nE   assert True == False\n=========================== short test summary info ============================\nFAILED test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80\nFAILED test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100\n2 failed, 19 passed in 0.06s\n"
+}

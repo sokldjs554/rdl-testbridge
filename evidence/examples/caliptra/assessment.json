@@ -1,0 +1,134 @@
+{
+  "change": {
+    "after": {
+      "desc": "Byte size of individual blocks to send as part of the total\nByte Count. This register indicates what granularity of AXI\ntransactions are issued at a time.\nWhen non-zero, this field instructs the DMA to wait for the\ninput “recovery_data_avail” (a.k.a. payload_available) to be\nset to 1 before issuing each transaction.\nTotal burst is done once “Byte_count/block_size” transactions\nhave completed.\nAfter completion of a burst, if recovery_data_avail is set,\nthe subsequent burst will be issued. Otherwise, DMA will wait\nfor recovery_data_avail to be set.\nWhen zero, DMA issues AXI transactions of maximum size\nwithout any stalls in between transactions.\nSupported non-zero values are 4, 8, 16, 32, and 64 bytes.\nValues larger than 64 bytes are unsupported.\nMust be a multiple of AXI data width and a power of 2.",
+      "encoding": [],
+      "line": 232,
+      "rule": {
+        "kind": "set",
+        "values": [
+          0,
+          4,
+          8,
+          16,
+          32,
+          64
+        ]
+      },
+      "rule_line": 245,
+      "source": "upstream/head/axi_dma_reg.rdl",
+      "width": 12
+    },
+    "before": {
+      "desc": "Byte size of individual blocks to send as part of the total\nByte Count. This register indicates what granularity of AXI\ntransactions are issued at a time.\nWhen non-zero, this field instructs the DMA to wait for the\ninput “recovery_data_avail” (a.k.a. payload_available) to be\nset to 1 before issuing each transaction.\nTotal burst is done once “Byte_count/block_size” transactions\nhave completed.\nAfter completion of a burst, if recovery_data_avail is set,\nthe subsequent burst will be issued. Otherwise, DMA will wait\nfor recovery_data_avail to be set.\nIf block_size is larger than the maximum legal AXI burst length,\nit will be further subdivided to multiple smaller bursts.\nWhen zero, DMA issues AXI transactions of maximum size\nwithout any stalls in between transactions.\nMust be a multiple of AXI data width. If block size is not\naligned to the AXI data width, it will be rounded down.\nMust be a power of 2.\nValue of 4096 or larger is unsupported – AXI native maximum size is 4096.",
+      "encoding": [],
+      "line": 232,
+      "rule": null,
+      "rule_line": null,
+      "source": "upstream/base/axi_dma_reg.rdl",
+      "width": 12
+    },
+    "path": "axi_dma_reg.block_size",
+    "reason": "New description declares an explicit numeric value domain.",
+    "status": "actionable",
+    "width": 12
+  },
+  "checker": "check_value",
+  "consumer": "test_dma_block_size.py",
+  "decision": "patch",
+  "entity": "axi_dma_reg.block_size",
+  "format": 1,
+  "input_sha256": {
+    "case.toml": "123b26154e8ff620a8faebf6a3a2699edd318ce270dbedfeb0d181f1cd6c0324",
+    "test_dma_block_size.py": "312f5d890abc542176f6f345bb4c51b78f2009ce5793086cdbcdeb45d617c4fd",
+    "upstream/base/axi_dma_reg.rdl": "2dc96c4375ede93855a05ad09dcd97c846fc36827056b0375a690f77da0be684",
+    "upstream/base/smoke_test_dma.c": "b859d3209f8428d9ecbc7fc7a367b1f2cb6fa2dbd56e78c9fed4e4d02fca966a",
+    "upstream/base/soc_ifc.c": "83ccfecd847727ae5289bba2b152fac4c1f9f978d2ccb994b61e771a3ded0bd9",
+    "upstream/head/axi_dma_ctrl.sv": "d66e71bbd0e8aa2d2484afed1fd7b5ff98f1d44dcb59acfc999eafe992d92219",
+    "upstream/head/axi_dma_reg.rdl": "e4f9d5ee7cc905b90c242f65a9b5d9a3874a2184570034d1f73c1f293bd19241",
+    "upstream/head/smoke_test_dma.c": "0ae35d772e6ea10b607f33cb43284abe5a99794f7194737b80fb4fdc8efb16b2",
+    "upstream/head/soc_ifc.c": "4b9b4a6a892a561a0a07600f91bc93f53033317185bb4c2b93fa8743613f2ca5"
+  },
+  "other_changes": [],
+  "patch_sha256": "c828c2352b2894e920adcdb35f5ac177a594686fe96a26103b558b6bdccf9ba7",
+  "reason": "New description declares an explicit numeric value domain.",
+  "related_sources": [
+    {
+      "binding": {
+        "argument": 5,
+        "line": 469,
+        "parameter": "block_size",
+        "path": "upstream/base/soc_ifc.c"
+      },
+      "id": "E1",
+      "kind": "counterexample",
+      "line": 393,
+      "literal": 256,
+      "path": "upstream/base/smoke_test_dma.c",
+      "score": 24,
+      "text": "if (soc_ifc_axi_dma_read_mbox_payload_no_wait(AXI_FIFO_BASE_ADDR, 0x0, 1, 0x3F5C, 256)) {"
+    },
+    {
+      "binding": {
+        "argument": 5,
+        "line": 469,
+        "parameter": "block_size",
+        "path": "upstream/head/soc_ifc.c"
+      },
+      "id": "E2",
+      "kind": "reference",
+      "line": 394,
+      "literal": 64,
+      "path": "upstream/head/smoke_test_dma.c",
+      "score": 18,
+      "text": "if (soc_ifc_axi_dma_read_mbox_payload_no_wait(AXI_FIFO_BASE_ADDR, 0x0, 1, 0x3F5C, 64)) {"
+    },
+    {
+      "id": "E3",
+      "kind": "reference",
+      "line": 546,
+      "path": "upstream/head/axi_dma_ctrl.sv",
+      "score": 16,
+      "text": "(hwif_out.block_size.size.value > 12'd64) ||"
+    },
+    {
+      "binding": {
+        "argument": 5,
+        "line": 331,
+        "parameter": "block_size",
+        "path": "upstream/base/soc_ifc.c"
+      },
+      "id": "E4",
+      "kind": "reference",
+      "line": 175,
+      "literal": 0,
+      "path": "upstream/base/smoke_test_dma.c",
+      "score": 12,
+      "text": "soc_ifc_axi_dma_send_ahb_payload(AXI_SRAM_BASE_ADDR, 0, post_rst_send_payload, 16*4, 0);"
+    },
+    {
+      "binding": {
+        "argument": 5,
+        "line": 331,
+        "parameter": "block_size",
+        "path": "upstream/head/soc_ifc.c"
+      },
+      "id": "E5",
+      "kind": "reference",
+      "line": 176,
+      "literal": 0,
+      "path": "upstream/head/smoke_test_dma.c",
+      "score": 12,
+      "text": "soc_ifc_axi_dma_send_ahb_payload(AXI_SRAM_BASE_ADDR, 0, post_rst_send_payload, 16*4, 0);"
+    },
+    {
+      "id": "E6",
+      "kind": "reference",
+      "line": 532,
+      "path": "upstream/head/axi_dma_ctrl.sv",
+      "score": 9,
+      "text": "cmd_inv_aes_block_size = hwif_out.ctrl.aes_mode_en.value && hwif_out.block_size.size.value != '0;"
+    }
+  ],
+  "top": "axi_dma_reg"
+}

@@ -1,0 +1,92 @@
+{
+  "after": {
+    "collected": [
+      "test_dma_block_size.py::test_zero_uses_default_transfer_mode",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff"
+    ],
+    "failed": [],
+    "passed": [
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+      "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff",
+      "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+    ],
+    "returncode": 0,
+    "skipped": [],
+    "stdout": ".....................                                                    [100%]\n21 passed in 0.04s\n"
+  },
+  "baseline": {
+    "collected": [
+      "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+    ],
+    "failed": [],
+    "passed": [
+      "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+    ],
+    "returncode": 0,
+    "skipped": [],
+    "stdout": ".                                                                        [100%]\n1 passed in 0.03s\n"
+  },
+  "generated_tests": [
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+    "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff"
+  ],
+  "returncode": 0,
+  "stage": "after",
+  "status": "passed",
+  "stdout": ".....................                                                    [100%]\n21 passed in 0.04s\n"
+}

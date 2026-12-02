@@ -1,0 +1,38 @@
+{
+  "after": {
+    "collected": [
+      "test_pwm_trip.py::test_reset_leaves_fault_clear",
+      "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0",
+      "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1"
+    ],
+    "failed": [],
+    "passed": [
+      "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0",
+      "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1",
+      "test_pwm_trip.py::test_reset_leaves_fault_clear"
+    ],
+    "returncode": 0,
+    "skipped": [],
+    "stdout": "...                                                                      [100%]\n3 passed in 0.45s\n"
+  },
+  "baseline": {
+    "collected": [
+      "test_pwm_trip.py::test_reset_leaves_fault_clear"
+    ],
+    "failed": [],
+    "passed": [
+      "test_pwm_trip.py::test_reset_leaves_fault_clear"
+    ],
+    "returncode": 0,
+    "skipped": [],
+    "stdout": ".                                                                        [100%]\n1 passed in 0.21s\n"
+  },
+  "generated_tests": [
+    "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x0",
+    "test_pwm_trip.py::test_rdl_pwm_pwmxcr_flttrig_15791653e1e874f2_0x1"
+  ],
+  "returncode": 0,
+  "stage": "after",
+  "status": "passed",
+  "stdout": "...                                                                      [100%]\n3 passed in 0.45s\n"
+}

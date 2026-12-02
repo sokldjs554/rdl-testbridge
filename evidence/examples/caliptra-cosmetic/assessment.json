@@ -1,0 +1,26 @@
+{
+  "change": null,
+  "checker": "check_value",
+  "consumer": "test_dma_block_size.py",
+  "decision": "no_patch",
+  "entity": "axi_dma_reg.block_size",
+  "format": 1,
+  "input_sha256": {
+    "cosmetic.toml": "6dad4127beb25ef20a426b55f38239018184bd0988ffdec0cd982399d89a37c2",
+    "test_dma_block_size.py": "312f5d890abc542176f6f345bb4c51b78f2009ce5793086cdbcdeb45d617c4fd",
+    "upstream/base/smoke_test_dma.c": "b859d3209f8428d9ecbc7fc7a367b1f2cb6fa2dbd56e78c9fed4e4d02fca966a",
+    "upstream/docs-base/axi_dma_reg.rdl": "217c7b58698cf5909a8bca865bb130817f4b6f139a716c33e7681a2e9749f6fa",
+    "upstream/docs-head/axi_dma_reg.rdl": "45770a8e6f37be60e60dcafb4126574d5f882a037166ba7b75891f51c4b6d4ec"
+  },
+  "other_changes": [
+    {
+      "path": "axi_dma_reg.ctrl.aes_gcm_mode",
+      "reason": "Changed description does not establish a new, unambiguous numeric contract.",
+      "status": "review"
+    }
+  ],
+  "patch_sha256": null,
+  "reason": "No change to the configured entity. Other changed entities are listed separately.",
+  "related_sources": [],
+  "top": "axi_dma_reg"
+}

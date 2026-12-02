@@ -1,0 +1,102 @@
+[
+  {
+    "accepted": true,
+    "reason": "unsigned minimum, explicit set member",
+    "value": 0
+  },
+  {
+    "accepted": false,
+    "reason": "outside head rule, upper neighbor",
+    "value": 1
+  },
+  {
+    "accepted": false,
+    "reason": "lower neighbor",
+    "value": 3
+  },
+  {
+    "accepted": true,
+    "reason": "explicit set member",
+    "value": 4
+  },
+  {
+    "accepted": false,
+    "reason": "upper neighbor",
+    "value": 5
+  },
+  {
+    "accepted": false,
+    "reason": "lower neighbor",
+    "value": 7
+  },
+  {
+    "accepted": true,
+    "reason": "explicit set member",
+    "value": 8
+  },
+  {
+    "accepted": false,
+    "reason": "upper neighbor",
+    "value": 9
+  },
+  {
+    "accepted": false,
+    "reason": "lower neighbor",
+    "value": 15
+  },
+  {
+    "accepted": true,
+    "reason": "explicit set member",
+    "value": 16
+  },
+  {
+    "accepted": false,
+    "reason": "upper neighbor",
+    "value": 17
+  },
+  {
+    "accepted": false,
+    "reason": "lower neighbor",
+    "value": 31
+  },
+  {
+    "accepted": true,
+    "reason": "explicit set member",
+    "value": 32
+  },
+  {
+    "accepted": false,
+    "reason": "upper neighbor",
+    "value": 33
+  },
+  {
+    "accepted": false,
+    "reason": "lower neighbor",
+    "value": 63
+  },
+  {
+    "accepted": true,
+    "reason": "explicit set member",
+    "value": 64
+  },
+  {
+    "accepted": false,
+    "reason": "upper neighbor",
+    "value": 65
+  },
+  {
+    "accepted": false,
+    "reason": "prior accepted witness",
+    "value": 128
+  },
+  {
+    "accepted": false,
+    "reason": "prior accepted witness",
+    "value": 256
+  },
+  {
+    "accepted": false,
+    "reason": "unsigned maximum",
+    "value": 4095
+  }
+]

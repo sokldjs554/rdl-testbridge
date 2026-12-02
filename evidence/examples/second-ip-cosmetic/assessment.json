@@ -1,0 +1,125 @@
+{
+  "change": {
+    "after": {
+      "desc": "Software fault  trip (write-1 self-clearing command; reads 0). Writing 1 requests a trip: while FLTEN is set it latches SR.FLTF and forces both outputs safe within one clock. Re-arm by write-1-clearing SR.FLTF.",
+      "encoding": [
+        {
+          "desc": "Trip the fault (if FLTEN set)",
+          "display_name": null,
+          "name": "TRIP_THE_FAULT_IF",
+          "value": 1
+        }
+      ],
+      "line": 78,
+      "rule": {
+        "kind": "set",
+        "values": [
+          1
+        ]
+      },
+      "rule_line": null,
+      "source": "fixture/cosmetic/pwm.rdl",
+      "width": 1
+    },
+    "before": {
+      "desc": "Software fault trip (write-1 self-clearing command; reads 0). Writing 1 requests a trip: while FLTEN is set it latches SR.FLTF and forces both outputs safe within one clock. Re-arm by write-1-clearing SR.FLTF.",
+      "encoding": [
+        {
+          "desc": "Trip the fault (if FLTEN set)",
+          "display_name": null,
+          "name": "TRIP_THE_FAULT_IF",
+          "value": 1
+        }
+      ],
+      "line": 78,
+      "rule": {
+        "kind": "set",
+        "values": [
+          1
+        ]
+      },
+      "rule_line": null,
+      "source": "upstream/head/pwm.rdl",
+      "width": 1
+    },
+    "path": "pwm.PWMxCR.FLTTRIG",
+    "reason": "Description whitespace changed.",
+    "status": "cosmetic",
+    "width": 1
+  },
+  "checker": "check_value",
+  "consumer": "test_pwm_trip.py",
+  "decision": "no_patch",
+  "entity": "pwm.PWMxCR.FLTTRIG",
+  "format": 1,
+  "input_sha256": {
+    "cosmetic.toml": "3385d9b3eb8ee7bcf79eb92967ab00ae65b7abd322916b9af46b0b99492a6ffd",
+    "fixture/cosmetic/pwm.rdl": "810399c953eb5e996efd4fd7e6cd56d096284282782a79b77eeb5b143dd1aef6",
+    "fixture/cosmetic/vesta_udp.rdl": "0386bfd1f4278505f6b98fe9a00b741aae76fc9838723a25807f23b98df39999",
+    "probe.vhd.inc": "7e6695795c999d4230642bc30fe6256b34ee20d596372e55e3e405a9799dcbc9",
+    "test_pwm_trip.py": "b8d5739745f2dae17ffea1c8dd3e41482603666fb92bbf69530de3a48b269c03",
+    "upstream/head/pwm.rdl": "0bac0c95095f5f661064b678dc4e4afc1ce951de9ea66800869de6ba7bc5057f",
+    "upstream/head/vesta_udp.rdl": "0386bfd1f4278505f6b98fe9a00b741aae76fc9838723a25807f23b98df39999",
+    "upstream/rtl/PWM.vhd": "5a5d4c062a738bdd4ac4b0686210f924d6b3dfb506e2cdac10f11599c0d41836",
+    "upstream/rtl/constants.vhd": "b7a3ce2b12502e24500fbf16cbcfee22327baadf9fb551c3b81657c0a8f3c1ed",
+    "upstream/rtl/periph_regs.vhd": "ca5ef710b7a21fbb6978ee32e7d382cc0c4956134bd1aa6bc4f04a054d1c2266",
+    "upstream/rtl/pwm_regs_pkg.vhd": "e39bfaa1671ebc213b6a5a5bbed1f0b01a34fcd3c98bc4d7b9126f1d74291f1a",
+    "upstream/tb/PWM_tb.vhd": "af585e90ea3de48b4753a4bdd03f53d1d742630baba5769d6db0d6ccfb7ac915",
+    "upstream/tb/periph_tb_pkg.vhd": "2b4d23118431e158eb99c4f6e90bb79750ff1b370992735cfa08fbec1eabcfe1",
+    "upstream/tb/pwm_bfm_pkg.vhd": "0304cd14f47c1ada101da537649c2a3601fc784d2b63e36cf8247cfa94ea9f7c"
+  },
+  "other_changes": [],
+  "patch_sha256": null,
+  "reason": "Description whitespace changed.",
+  "related_sources": [
+    {
+      "id": "E1",
+      "kind": "reference",
+      "line": 160,
+      "path": "upstream/rtl/PWM.vhd",
+      "score": 17,
+      "text": "flt_set <= '1' when (((flt_req_tgl /= flt_req_prev) or task_flttrig = '1')"
+    },
+    {
+      "id": "E2",
+      "kind": "reference",
+      "line": 298,
+      "path": "upstream/tb/PWM_tb.vhd",
+      "score": 17,
+      "text": "task_flttrig <= '1';"
+    },
+    {
+      "id": "E3",
+      "kind": "reference",
+      "line": 682,
+      "path": "upstream/tb/PWM_tb.vhd",
+      "score": 9,
+      "text": "-- FLTTRIG: write 1 as an explicit act, then a restoring write with FLTTRIG=0; reads have no side effects."
+    },
+    {
+      "id": "E4",
+      "kind": "reference",
+      "line": 9,
+      "path": "probe.vhd.inc",
+      "score": 8,
+      "text": "rdw(PWM_CR_FLTTRIG) := '1';"
+    },
+    {
+      "id": "E5",
+      "kind": "reference",
+      "line": 246,
+      "path": "upstream/rtl/PWM.vhd",
+      "score": 8,
+      "text": "and wdata(FLTTRIG_LSB) = '1' then"
+    },
+    {
+      "id": "E6",
+      "kind": "reference",
+      "line": 38,
+      "path": "upstream/tb/pwm_bfm_pkg.vhd",
+      "score": 8,
+      "text": "constant PWM_CR_FLTTRIG : natural := 14;   -- write-1 software trip, reads 0   (crosses to clk)"
+    }
+  ],
+  "top": "pwm"
+}

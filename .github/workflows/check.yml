@@ -1,0 +1,13 @@
+name: SystemRDL regression checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t rdl-testbridge .
+      - run: docker run --rm --network none rdl-testbridge python -m pytest -q
+      - run: docker run --rm --network none rdl-testbridge python scripts/check_examples.py /tmp/receipts

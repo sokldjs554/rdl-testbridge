@@ -1,0 +1,36 @@
+{
+  "policyVersion": "1.0.0",
+  "base": {
+    "top": "axi_dma_reg"
+  },
+  "head": {
+    "top": "axi_dma_reg"
+  },
+  "summary": {
+    "documentation": 1
+  },
+  "totalChanges": 1,
+  "changes": [
+    {
+      "ruleId": "DESC-CHANGED",
+      "policyVersion": "1.0.0",
+      "classification": "documentation",
+      "entityType": "reg",
+      "entityKey": "block_size",
+      "message": "Description wording changed.",
+      "before": "Byte size of individual blocks to send as part of the total\nByte Count. This register indicates what granularity of AXI\n",
+      "after": "Byte size of individual blocks to send as part of the total\nByte Count. This register indicates what granularity of AXI\n",
+      "baseLocation": {
+        "file": "examples/caliptra/upstream/base/axi_dma_reg.rdl",
+        "line": 253,
+        "column": 7
+      },
+      "headLocation": {
+        "file": "examples/caliptra/upstream/head/axi_dma_reg.rdl",
+        "line": 250,
+        "column": 7
+      },
+      "confidence": "certain"
+    }
+  ]
+}

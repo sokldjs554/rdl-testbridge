@@ -1,0 +1,36 @@
+{
+  "policyVersion": "1.0.0",
+  "base": {
+    "top": "axi_dma_reg"
+  },
+  "head": {
+    "top": "axi_dma_reg"
+  },
+  "summary": {
+    "documentation": 1
+  },
+  "totalChanges": 1,
+  "changes": [
+    {
+      "ruleId": "DESC-CHANGED",
+      "policyVersion": "1.0.0",
+      "classification": "documentation",
+      "entityType": "field",
+      "entityKey": "ctrl.aes_gcm_mode",
+      "message": "Description wording changed on field 'aes_gcm_mode'.",
+      "before": "Only used when aes_mode_en is set. Indicates AES is in GCM mode and will update GCM_SHADOW register as required by the s",
+      "after": "Only used when aes_mode_en is set. Indicates AES is in GCM mode and will update CTRL_GCM_SHADOWED register as required b",
+      "baseLocation": {
+        "file": "examples/caliptra/upstream/docs-base/axi_dma_reg.rdl",
+        "line": 109,
+        "column": 7
+      },
+      "headLocation": {
+        "file": "examples/caliptra/upstream/docs-head/axi_dma_reg.rdl",
+        "line": 109,
+        "column": 7
+      },
+      "confidence": "certain"
+    }
+  ]
+}

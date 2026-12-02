@@ -1,0 +1,19 @@
+[input]
+base = ["upstream/head/pwm.rdl"]
+head = ["fixture/cosmetic/pwm.rdl"]
+top = "pwm"
+
+[consumer]
+file = "test_pwm_trip.py"
+callable = "check_value"
+entity = "pwm.PWMxCR.FLTTRIG"
+sources = [
+    "upstream/rtl/constants.vhd",
+    "upstream/rtl/pwm_regs_pkg.vhd",
+    "upstream/rtl/periph_regs.vhd",
+    "upstream/rtl/PWM.vhd",
+    "upstream/tb/periph_tb_pkg.vhd",
+    "upstream/tb/pwm_bfm_pkg.vhd",
+    "upstream/tb/PWM_tb.vhd",
+    "probe.vhd.inc",
+]

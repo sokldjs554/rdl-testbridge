@@ -1,0 +1,79 @@
+[
+  {
+    "local": "base/axi_dma_reg.rdl",
+    "commit": "e89df083acf5e3818f9974b93826156f199754f3",
+    "source": "src/axi/rtl/axi_dma_reg.rdl",
+    "sha256": "2dc96c4375ede93855a05ad09dcd97c846fc36827056b0375a690f77da0be684",
+    "git_blob": "4098b6a25d6a214a45a9e0d2e64a930e27d58ff4"
+  },
+  {
+    "local": "base/axi_dma_ctrl.sv",
+    "commit": "e89df083acf5e3818f9974b93826156f199754f3",
+    "source": "src/axi/rtl/axi_dma_ctrl.sv",
+    "sha256": "9d789df0dafb70f325a1c5e3e24c47abf14304fae68cec7fc5c08f4eb4e38929",
+    "git_blob": "2db0193682492cb86656b33ca9287419a944417b"
+  },
+  {
+    "local": "base/smoke_test_dma.c",
+    "commit": "e89df083acf5e3818f9974b93826156f199754f3",
+    "source": "src/integration/test_suites/smoke_test_dma/smoke_test_dma.c",
+    "sha256": "b859d3209f8428d9ecbc7fc7a367b1f2cb6fa2dbd56e78c9fed4e4d02fca966a",
+    "git_blob": "3f98acb3441e9b0679390faf48c4e07b7ac0027d"
+  },
+  {
+    "local": "base/soc_ifc.c",
+    "commit": "e89df083acf5e3818f9974b93826156f199754f3",
+    "source": "src/integration/test_suites/libs/soc_ifc/soc_ifc.c",
+    "sha256": "83ccfecd847727ae5289bba2b152fac4c1f9f978d2ccb994b61e771a3ded0bd9",
+    "git_blob": "b856a0b9d6f75c41e620c845fe39798c75639468"
+  },
+  {
+    "local": "head/axi_dma_reg.rdl",
+    "commit": "83423edead28c1fc47af892242d20927ac4c74b9",
+    "source": "src/axi/rtl/axi_dma_reg.rdl",
+    "sha256": "e4f9d5ee7cc905b90c242f65a9b5d9a3874a2184570034d1f73c1f293bd19241",
+    "git_blob": "99dbb063f417f3a8e7f3e4464d8ac58ccd05af29"
+  },
+  {
+    "local": "head/axi_dma_ctrl.sv",
+    "commit": "83423edead28c1fc47af892242d20927ac4c74b9",
+    "source": "src/axi/rtl/axi_dma_ctrl.sv",
+    "sha256": "d66e71bbd0e8aa2d2484afed1fd7b5ff98f1d44dcb59acfc999eafe992d92219",
+    "git_blob": "80d4ef38e15334c39b936e8b39534a6f044b7268"
+  },
+  {
+    "local": "head/smoke_test_dma.c",
+    "commit": "83423edead28c1fc47af892242d20927ac4c74b9",
+    "source": "src/integration/test_suites/smoke_test_dma/smoke_test_dma.c",
+    "sha256": "0ae35d772e6ea10b607f33cb43284abe5a99794f7194737b80fb4fdc8efb16b2",
+    "git_blob": "6778dd860f17d3915303c82fb379e4552e4855b9"
+  },
+  {
+    "local": "head/soc_ifc.c",
+    "commit": "83423edead28c1fc47af892242d20927ac4c74b9",
+    "source": "src/integration/test_suites/libs/soc_ifc/soc_ifc.c",
+    "sha256": "4b9b4a6a892a561a0a07600f91bc93f53033317185bb4c2b93fa8743613f2ca5",
+    "git_blob": "67e0ebd65eb4c3085c3a97b2c8e74e7e35dc18d1"
+  },
+  {
+    "local": "LICENSE",
+    "commit": "83423edead28c1fc47af892242d20927ac4c74b9",
+    "source": "LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+  },
+  {
+    "local": "docs-base/axi_dma_reg.rdl",
+    "commit": "57a8df3614fa4eaef19189b61a220c3bed4ac7a7",
+    "source": "src/axi/rtl/axi_dma_reg.rdl",
+    "sha256": "217c7b58698cf5909a8bca865bb130817f4b6f139a716c33e7681a2e9749f6fa",
+    "git_blob": "e0972dcfeec965f2557b04444deb4e329dbb9fe5"
+  },
+  {
+    "local": "docs-head/axi_dma_reg.rdl",
+    "commit": "73d402f1e40273f45fd6fb6bc25d89575495523b",
+    "source": "src/axi/rtl/axi_dma_reg.rdl",
+    "sha256": "45770a8e6f37be60e60dcafb4126574d5f882a037166ba7b75891f51c4b6d4ec",
+    "git_blob": "77f22552e6e040f2f73fed6cbecac96cc8bc2ffc"
+  }
+]
