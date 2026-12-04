@@ -7,7 +7,9 @@ def _sample(values: list[int], limit: int) -> list[int]:
     return [values[index * (len(values) - 1) // (limit - 1)] for index in range(limit)]
 
 
-def select_vectors(rule: dict, width: int, observed_accepts: list[int]) -> list[dict]:
+def select_vectors(
+    rule: dict, width: int, observed_accepts: list[int], *, prior_rule: dict | None = None
+) -> list[dict]:
     """Choose at most 33 independent probes. Only the head rule assigns expectations."""
     if type(width) is not int or width <= 0:
         raise ValueError("Field width must be a positive integer")
@@ -59,6 +61,11 @@ def select_vectors(rule: dict, width: int, observed_accepts: list[int]) -> list[
         add(value, anchor_reason)
         add(value - 1, "lower neighbor")
         add(value + 1, "upper neighbor")
+
+    if rule["kind"] == "range" and prior_rule and prior_rule.get("kind") == "range":
+        old_hi = prior_rule["max"]
+        if lo <= old_hi + 1 <= hi:
+            add(old_hi + 1, "first value above prior upper bound")
 
     # Old positive observations prioritize distinguishing probes. Current expectations
     # are computed afresh even when an old observation is repeated or out of range.

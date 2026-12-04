@@ -39,7 +39,10 @@ def analyze(case: Case, case_file: Path) -> tuple[dict, list[dict], str]:
     if change is None:
         reason = "No change to the configured entity. Other changed entities are listed separately."
     elif change["status"] == "actionable":
-        vectors = select_vectors(change["after"]["rule"], change["width"], case.observed_accepts)
+        vectors = select_vectors(
+            change["after"]["rule"], change["width"], case.observed_accepts,
+            prior_rule=change["before"]["rule"],
+        )
         patch = generate_patch(case.root, case.file, case.callable, case.entity, vectors)
         decision = "patch" if patch else "no_patch"
         reason = change["reason"] if patch else "The generated regression cases are already present."

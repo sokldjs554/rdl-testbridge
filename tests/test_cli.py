@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -66,3 +67,22 @@ def test_typo_in_target_is_diagnostic(project):
     config.write_text(config.read_text().replace('uart.buffer', 'uart.unused'))
     result = bridge("inspect", config)
     assert result.returncode != 0 and not result.stdout
+
+
+@pytest.mark.parametrize(
+    ("minimum", "old_max", "new_max", "expected"),
+    [(2, 5, 9, 6), (10, 12, 15, 13)],
+)
+def test_range_expansion_includes_first_newly_allowed_value(project, tmp_path, minimum, old_max, new_max, expected):
+    for name, high in (("before.rdl", old_max), ("after.rdl", new_max)):
+        path = project / name
+        path.write_text(re.sub(r"Valid values are \d+ through \d+\.",
+                               f"Valid values are {minimum} through {high}.", path.read_text()))
+    config = project / "case.toml"
+    config.write_text(config.read_text().replace("observed_accepts=[7]", "observed_accepts=[]"))
+    bundle = tmp_path / "expanded"
+    prepared = bridge("prepare", config, "-o", bundle)
+    assert prepared.returncode == 0, prepared.stderr
+    vectors = json.loads((bundle / "vectors.json").read_text())
+    assert {row["value"]: row["accepted"] for row in vectors}.get(expected) is True
+    assert f"check_value({expected:#x}, True)" in (bundle / "tests.patch").read_text()
