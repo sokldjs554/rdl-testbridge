@@ -4,6 +4,8 @@
 
 예를 들어 Caliptra의 DMA 블록 크기는 12비트에 128을 담을 수 있지만, 변경된 RTL은 128바이트 전송을 거부한다. 이 프로젝트가 만든 테스트는 이전 RTL에서 그 차이를 실제로 잡는다. [명세가 바뀐 PR](https://github.com/chipsalliance/caliptra-rtl/pull/1369) · [생성된 패치](evidence/examples/caliptra/tests.patch) · [이전 RTL의 실패 기록](evidence/examples/caliptra/verify-base.json)
 
+[브라우저에서 Caliptra DMA 검증하기](https://sokldjs554.github.io/rdl-testbridge/) · 블록 크기 명세의 허용 목록이나 범위를 고치고 패치를 내려받을 수 있다. 생성된 테스트를 실행할 때 브라우저는 고정된 두 RTL에서 합성한 길이 판정 회로를 입력마다 평가한다. 배포 빌드는 12비트 입력 전체를 Icarus 결과와 대조한다.
+
 ## 첫 실행
 
 Linux에서 Git, Python 3.11 이상, uv, Icarus Verilog 및 GHDL을 설치한다. Debian/Ubuntu에서는 시스템 도구를 `sudo apt-get install git iverilog ghdl`로 설치할 수 있다. Docker만 있다면 아래 컨테이너 절차를 사용한다. 저장소 루트에서 실행한다.

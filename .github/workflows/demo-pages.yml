@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'docs/demo/**'
+      - 'scripts/browser_demo/**'
+      - 'src/rdl_testbridge/**'
+      - 'examples/caliptra/**'
       - '.github/workflows/demo-pages.yml'
   workflow_dispatch:
 
@@ -24,10 +27,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Build browser runtime and check both circuits against Icarus
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y yosys iverilog
+          python3 scripts/browser_demo/build.py
+          python3 scripts/browser_demo/check.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/demo
-      - name: Deploy the recorded demo
+          path: dist
+      - name: Deploy the interactive demo
         id: deployment
         uses: actions/deploy-pages@v4
