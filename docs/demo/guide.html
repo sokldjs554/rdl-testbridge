@@ -1,20 +1,131 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>내 프로젝트 연결 · RDL TestBridge</title><link rel="stylesheet" href="style.css"><header><div class="brand">RDL TestBridge</div><a style="color:white" href="./">작업대로 돌아가기</a></header><main class="guide"><h1>내 프로젝트 연결</h1><p>변경 전후 SystemRDL과 기존 pytest 검사 함수를 로컬에서 컴파일해 한 파일로 가져옵니다. 가져온 파일은 브라우저 메모리에서 처리합니다.</p>
-<section><h2>실행 가능한 연습 프로젝트</h2><p>4비트 ADC 샘플 수의 허용 범위가 2~5에서 2~9로 바뀐 예입니다. 연습용 신규 RTL은 의도적으로 7을 거부합니다. Verilog, 전후 RDL, 검사 함수, 설정, Icarus 측정 CSV를 모두 포함합니다.</p><a href="sample-count-project.zip">프로젝트 ZIP</a> · <a href="counter.review.json" download>가져오기용 검토 파일</a></section>
-<section><h2>프로젝트 패키지 만들기</h2><p>Linux에서 Python 3.11 이상, Git, uv 및 해당 검사에 필요한 시뮬레이터를 준비하세요. 아래 예제는 Icarus Verilog와 vvp를 사용합니다. 저장소 루트에서 실행합니다.</p><pre>git clone https://github.com/sokldjs554/rdl-testbridge.git
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>내 프로젝트 연결 · RDL TestBridge</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="brand">RDL TestBridge</div>
+    <a style="color: white" href="./">작업대로 돌아가기</a>
+  </header>
+  <main class="guide">
+    <h1>내 프로젝트 연결</h1>
+    <p>
+      변경 전후 SystemRDL과 기존 pytest 검사 함수를 로컬에서 컴파일해 한 파일로
+      가져옵니다. 가져온 파일은 브라우저 메모리에서 처리합니다.
+    </p>
+    <section>
+      <h2>실행 가능한 연습 프로젝트</h2>
+      <p>
+        4비트 ADC 샘플 수의 허용 범위가 2~5에서 2~9로 바뀐 예입니다. 연습용 신규
+        RTL은 의도적으로 7을 거부합니다. Verilog, 전후 RDL, 검사 함수, 설정,
+        Icarus 측정 CSV를 모두 포함합니다.
+      </p>
+      <a href="sample-count-project.zip">프로젝트 ZIP</a> ·
+      <a href="counter.review.json" download>가져오기용 검토 파일</a>
+    </section>
+    <section>
+      <h2>프로젝트 패키지 만들기</h2>
+      <p>
+        Linux에서 Python 3.11 이상, Git, uv 및 해당 검사에 필요한 시뮬레이터를
+        준비하세요. 아래 예제는 Icarus Verilog와 vvp를 사용합니다. 저장소
+        루트에서 실행합니다.
+      </p>
+      <pre>
+git clone https://github.com/sokldjs554/rdl-testbridge.git
 cd rdl-testbridge
 uv sync --frozen
 case_dir=examples/review-counter
 run_dir=$(mktemp -d)
 uv run python "$case_dir/test_count.py" &gt; "$run_dir/observations.csv"
 uv run rdl-testbridge review-pack "$case_dir/case.toml" \
-  --observations "$run_dir/observations.csv" -o "$run_dir/design.review.json"</pre><p>작업대의 <strong>내 프로젝트 열기</strong>에서 design.review.json을 선택합니다. 자기 IP는 case.toml의 base·head, entity, 기존 pytest 파일, 검사 함수와 관련 소스 경로를 지정합니다. 측정 CSV의 열은 <code>value,base,head</code>이고, 1은 허용, 0은 거부, 빈 칸은 미측정입니다. CSV 없이도 패치를 생성하고 로컬에서 검증할 수 있습니다. 모델 근거 제안은 review-pack에 로컬 <code>--llm-url</code>과 <code>--model</code>을 지정하면 함께 들어갑니다.</p><a href="https://github.com/sokldjs554/rdl-testbridge/blob/main/docs/input.md">case.toml 입력 계약</a></section>
-<section><h2>내 PC에서 승인하고 실제 RTL 실행하기</h2><p>공개 페이지와 같은 작업대에서 실제 프로젝트의 pytest를 돌릴 수도 있습니다. 본인이 신뢰하는 테스트 디렉터리를 선택하세요. 아래에서 작업대를 내려받아 명령을 실행하고, 터미널에 출력되는 로컬 주소를 엽니다.</p><a href="workbench-offline.zip">오프라인 작업대 다운로드</a><pre>unzip workbench-offline.zip -d "$run_dir/site"
+  --observations "$run_dir/observations.csv" -o "$run_dir/design.review.json"</pre
+      >
+      <p>
+        작업대의 <strong>내 프로젝트 열기</strong>에서 design.review.json을
+        선택합니다. 자기 IP는 case.toml의 base·head, entity, 기존 pytest 파일,
+        검사 함수와 관련 소스 경로를 지정합니다. 측정 CSV의 열은
+        <code>value,base,head</code>이고, 1은 허용, 0은 거부, 빈 칸은
+        미측정입니다. CSV 없이도 패치를 생성하고 로컬에서 검증할 수 있습니다.
+        모델 근거 제안은 review-pack에 로컬 <code>--llm-url</code>과
+        <code>--model</code>을 지정하면 함께 들어갑니다.
+      </p>
+      <a
+        href="https://github.com/sokldjs554/rdl-testbridge/blob/main/docs/input.md"
+        >case.toml 입력 계약</a
+      >
+    </section>
+    <section>
+      <h2>내 PC에서 승인하고 실제 RTL 실행하기</h2>
+      <p>
+        공개 페이지와 같은 작업대에서 실제 프로젝트의 pytest를 돌릴 수도
+        있습니다. 본인이 신뢰하는 테스트 디렉터리를 선택하세요. 아래에서
+        작업대를 내려받아 명령을 실행하고, 터미널에 출력되는 로컬 주소를 엽니다.
+      </p>
+      <a href="workbench-offline.zip">오프라인 작업대 다운로드</a>
+      <pre>
+unzip workbench-offline.zip -d "$run_dir/site"
 uv run rdl-testbridge serve-review "$case_dir/case.toml" \
   --assets "$run_dir/site" --observations "$run_dir/observations.csv" \
-  --revision-env COUNT_REVISION</pre><p>파일과 실행 권한은 현재 Linux 계정을 사용합니다. 승인 시 head와 base를 각각 임시 복사본에서 실행합니다. 로컬 pytest 결과와 측정 기록 대조 결과를 별도로 볼 수 있습니다. Caliptra는 CALIPTRA_CASE_REVISION을 사용합니다. 실행하는 동안 원본 프로젝트를 수정했다면 새로고침해 계획을 다시 확인하세요.</p></section>
-<section><h2>채택한 패치를 실제 테스트로 검증하기</h2><p>채택 ZIP을 저장소 밖의 폴더에 풉니다. 아래는 연습 프로젝트의 두 RTL을 선택하는 명령입니다. 자신의 프로젝트에서는 해당 검사 함수가 사용하는 리비전 선택 환경을 설정합니다.</p><pre>plan=/absolute/path/to/plan.json
+  --revision-env COUNT_REVISION</pre
+      >
+      <p>
+        파일과 실행 권한은 현재 Linux 계정을 사용합니다. 승인 시 head와 base를
+        각각 임시 복사본에서 실행합니다. 로컬 pytest 결과와 측정 기록 대조
+        결과를 별도로 볼 수 있습니다. Caliptra는 CALIPTRA_CASE_REVISION을
+        사용합니다. 자체 검사기가 RTL 파일 경로를 읽는다면 예를 들어
+        <code
+          >--revision-env DUT_PATH --base-value /design/base.sv --head-value
+          /design/head.sv</code
+        >로 두 경로를 지정합니다. 실행하는 동안 원본 프로젝트를 수정했다면
+        새로고침해 계획을 다시 확인하세요.
+      </p>
+    </section>
+    <section>
+      <h2>채택한 패치를 실제 테스트로 검증하기</h2>
+      <p>
+        채택 ZIP을 저장소 밖의 폴더에 풉니다. 아래는 연습 프로젝트의 두 RTL을
+        선택하는 명령입니다. 자신의 프로젝트에서는 해당 검사 함수가 사용하는
+        리비전 선택 환경을 설정합니다.
+      </p>
+      <pre>
+plan=/absolute/path/to/plan.json
 COUNT_REVISION=head uv run rdl-testbridge check-reviewed "$case_dir/case.toml" \
   --plan "$plan" &gt; "$run_dir/head.json"
 COUNT_REVISION=base uv run rdl-testbridge check-reviewed "$case_dir/case.toml" \
-  --plan "$plan" &gt; "$run_dir/base.json"</pre><p>기존 파일과 패치를 다시 계산해 해시가 일치할 때 임시 복사본에서 pytest를 실행합니다. 종료 코드 0은 통과, 1은 테스트 실패, 2는 입력이나 도구 오류입니다. '검토 기록' 탭에서 같은 패치의 실행 기록을 열 수 있습니다. 반려 ZIP에는 반려 사유와 기록이 저장됩니다.</p><p>Caliptra는 <code>examples/caliptra/case.toml</code>과 <code>CALIPTRA_CASE_REVISION=head</code> 또는 <code>base</code>를 사용합니다. 웹에서 명세를 편집했다면 별도 체크아웃의 <code>examples/caliptra/upstream/head/axi_dma_reg.rdl</code>에 ZIP의 수정본을 반영한 뒤 실행하세요.</p></section>
-<section><h2>검증 범위와 데이터 취급</h2><p>Caliptra는 두 RTL에서 합성한 조합회로를 브라우저에서 평가합니다. 배포할 때 각 회로의 4,096개 입력을 Icarus와 대조합니다. 가져온 패키지는 실제 측정 CSV와 기대값을 비교하며, 원본 테스트 실행은 로컬 CLI에서 수행합니다. 이력은 로컬 검토 메모이며 조직의 인증·전자서명 기능은 없습니다.</p><p>검토 파일에는 기존 검사 함수의 소스, 명세 발췌, 입력 해시가 포함됩니다. 외부 전달 전 내용을 확인하세요. 사내망에서는 <a href="workbench-offline.zip">오프라인 작업대</a>를 받아 압축을 풀고 그 폴더에서 <code>python3 -m http.server --bind 127.0.0.1 8000</code>을 실행한 뒤 localhost:8000에 접속할 수 있습니다.</p></section></main></html>
+  --plan "$plan" &gt; "$run_dir/base.json"</pre
+      >
+      <p>
+        기존 파일과 패치를 다시 계산해 해시가 일치할 때 임시 복사본에서 pytest를
+        실행합니다. 종료 코드 0은 통과, 1은 테스트 실패, 2는 입력이나 도구
+        오류입니다. '검토 기록' 탭에서 같은 패치의 실행 기록을 열 수 있습니다.
+        반려 ZIP에는 반려 사유와 기록이 저장됩니다.
+      </p>
+      <p>
+        Caliptra는 <code>examples/caliptra/case.toml</code>과
+        <code>CALIPTRA_CASE_REVISION=head</code> 또는 <code>base</code>를
+        사용합니다. 웹에서 명세를 편집했다면 별도 체크아웃의
+        <code>examples/caliptra/upstream/head/axi_dma_reg.rdl</code>에 ZIP의
+        수정본을 반영한 뒤 실행하세요.
+      </p>
+    </section>
+    <section>
+      <h2>검증 범위와 데이터 취급</h2>
+      <p>
+        Caliptra는 두 RTL에서 합성한 조합회로를 브라우저에서 평가합니다. 배포할
+        때 각 회로의 4,096개 입력을 Icarus와 대조합니다. 가져온 패키지는 실제
+        측정 CSV와 기대값을 비교하며, 원본 테스트 실행은 로컬 CLI에서
+        수행합니다. 이력은 로컬 검토 메모이며 조직의 인증·전자서명 기능은
+        없습니다.
+      </p>
+      <p>
+        검토 파일에는 기존 검사 함수의 소스, 명세 발췌, 입력 해시가 포함됩니다.
+        외부 전달 전 내용을 확인하세요. 사내망에서는
+        <a href="workbench-offline.zip">오프라인 작업대</a>를 받아 압축을 풀고
+        그 폴더에서 <code>python3 -m http.server --bind 127.0.0.1 8000</code>을
+        실행한 뒤 localhost:8000에 접속할 수 있습니다.
+      </p>
+    </section>
+  </main>
+</html>

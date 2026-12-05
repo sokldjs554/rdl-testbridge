@@ -15,8 +15,8 @@ def serve(args, analyze):
     assets = args.assets.resolve(strict=True)
     if not all((assets / name).is_file() for name in ("index.html", "app.js", "worker.js", "runtime/pyodide.asm.wasm")):
         raise ValueError("--assets must be the extracted offline workbench folder.")
-    if not re.fullmatch(r"[A-Z][A-Z0-9_]*_REVISION", args.revision_env):
-        raise ValueError("--revision-env must be the test adapter's *_REVISION variable.")
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", args.revision_env):
+        raise ValueError("--revision-env must name the environment variable read by your test adapter.")
     if not (0 <= args.port <= 65535 and 1 <= args.timeout <= 1800):
         raise ValueError("Expected a valid port and a timeout between 1 and 1800 seconds.")
     filename = args.case.resolve(strict=True)
@@ -74,7 +74,7 @@ def serve(args, analyze):
                 for rev in ("head", "base"):
                     case, report, vectors = inspect()
                     runs[rev] = replay(case, report, vectors, ticket, args.timeout,
-                                       revision_env={args.revision_env:rev}, decision="run-approved")
+                                       revision_env={args.revision_env:args.head_value if rev == "head" else args.base_value}, decision="run-approved")
                 return self.reply(200, runs)
             except (ValueError, KeyError, TypeError, OSError, SyntaxError) as exc:
                 return self.reply(400, {"error":str(exc)})
