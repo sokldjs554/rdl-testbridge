@@ -146,6 +146,9 @@ article,
   margin: 6px 26px 20px;
   max-width: 86ch;
 }
+.back {
+  margin: 0 25px 8px;
+}
 .tabs {
   display: flex;
   gap: 4px;
@@ -381,6 +384,9 @@ summary:focus-visible {
   }
   .scenario {
     margin: 8px 16px;
+  }
+  .back {
+    margin-left: 12px;
   }
   .tabs {
     padding: 0 5px;

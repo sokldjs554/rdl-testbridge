@@ -45,13 +45,86 @@ function log(action) {
     patch_sha256: plan?.sha || null,
   });
 }
-function selectTab(name) {
+// A history entry stores only the view. Drafts, approvals and results stay in memory.
+let session = crypto.randomUUID();
+let view = "plan";
+let depth = 0;
+let navigationVersion = 0;
+function navigationState() {
+  return { session, view, depth };
+}
+window.history.replaceState(navigationState(), "");
+
+function showView(name) {
+  navigationVersion++;
+  view = name;
+  $("workspace").hidden = name === "guide";
+  $("help").hidden = name !== "guide";
+  $("back").disabled = depth === 0;
+  if (name === "guide") return;
+  if (name === "deliver") renderEvents();
   document.querySelectorAll("[data-tab]").forEach((b) => {
     const on = b.dataset.tab === name;
     b.setAttribute("aria-pressed", on);
     $(b.dataset.tab).hidden = !on;
   });
 }
+function selectTab(name) {
+  if (name === view) return;
+  depth++;
+  showView(name);
+  window.history.pushState(navigationState(), "");
+}
+window.addEventListener("popstate", ({ state }) => {
+  const tab = Array.from(document.querySelectorAll("[data-tab]")).find(
+    (button) => button.dataset.tab === state?.view,
+  );
+  const sameSession = state?.session === session;
+  depth = sameSession ? state.depth : 0;
+  const valid =
+    sameSession && (state.view === "guide" || (tab && !tab.disabled));
+  showView(valid ? state.view : "plan");
+  if (!valid) window.history.replaceState(navigationState(), "");
+});
+for (const id of ["back", "help-back"])
+  $(id).onclick = () => {
+    if (depth > 0) window.history.back();
+  };
+
+let guideContent;
+document.querySelectorAll('a[href="./guide.html"]').forEach((link) => {
+  link.addEventListener("click", async (event) => {
+    if (
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    const start = navigationVersion;
+    try {
+      guideContent ??= fetch(link.href).then(async (response) => {
+        if (!response.ok) throw Error();
+        const page = new DOMParser().parseFromString(
+          await response.text(),
+          "text/html",
+        );
+        $("help-content").replaceChildren(
+          ...page.querySelector("main.guide").children,
+        );
+      });
+      await guideContent;
+      if (start !== navigationVersion) return;
+      selectTab("guide");
+      $("help-back").focus();
+    } catch {
+      guideContent = null;
+      location.assign(link.href);
+    }
+  });
+});
 function lock(value) {
   busy = value;
   for (const id of [
@@ -86,7 +159,14 @@ async function action(fn) {
     lock(false);
   }
 }
+function startNavigation() {
+  session = crypto.randomUUID();
+  depth = 0;
+  showView("plan");
+  window.history.replaceState(navigationState(), "");
+}
 function invalidate() {
+  if (result) startNavigation();
   plan = null;
   result = null;
   nativeRuns = null;
@@ -96,7 +176,10 @@ function invalidate() {
   $("run").disabled = true;
   $("diff").textContent = "";
   $("planned").textContent = "계획을 다시 생성하세요.";
-  selectTab("plan");
+  if (view !== "guide" && view !== "plan") {
+    showView("plan");
+    window.history.replaceState(navigationState(), "");
+  }
 }
 function ruleText(side) {
   const r = side?.rule;
@@ -225,6 +308,7 @@ async function prepare() {
 async function openProject(next, text = null) {
   notice("프로젝트를 여는 중…");
   const init = await rpc("open", { kind: next, text });
+  if (events.length && !result) startNavigation();
   invalidate();
   $("work").hidden = true;
   events = [];
@@ -357,6 +441,7 @@ function nativeTable(runs) {
 }
 async function verify() {
   if (!plan?.patch) return;
+  const start = navigationVersion;
   log("검증 계획 승인");
   notice("승인한 패치와 명세를 검증하고 있습니다…");
   result = await rpc("verify");
@@ -390,7 +475,7 @@ async function verify() {
   scores();
   for (const tab of ["result", "deliver"])
     document.querySelector('[data-tab="' + tab + '"]').disabled = false;
-  selectTab("result");
+  if (start === navigationVersion) selectTab("result");
   notice("검증을 마쳤습니다. 누락된 반례와 미측정 입력을 확인하세요.");
 }
 async function addInput(n) {
@@ -404,7 +489,7 @@ async function addInput(n) {
   await prepare();
   notice(n + "을 추가했습니다. 변경된 패치를 다시 승인하세요.");
 }
-function history() {
+function renderEvents() {
   $("events").replaceChildren();
   for (const e of events) {
     const li = document.createElement("li");
@@ -434,16 +519,12 @@ async function handoff(decision) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
   events.push(entry);
-  history();
+  renderEvents();
   notice("검토 묶음을 저장했습니다. 로컬 재검증 명령은 사용 안내에 있습니다.");
 }
-document.querySelectorAll("[data-tab]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      selectTab(b.dataset.tab);
-      if (b.dataset.tab === "deliver") history();
-    }),
-);
+document
+  .querySelectorAll("[data-tab]")
+  .forEach((b) => (b.onclick = () => selectTab(b.dataset.tab)));
 $("project").onchange = () => action(() => openProject($("project").value));
 $("import").onclick = () => $("pack").click();
 $("pack").onchange = () =>
@@ -480,10 +561,7 @@ $("add").onclick = () =>
   );
 $("accept").onclick = () => action(() => handoff("accepted"));
 $("reject").onclick = () => action(() => handoff("rejected"));
-$("to-deliver").onclick = () => {
-  selectTab("deliver");
-  history();
-};
+$("to-deliver").onclick = () => selectTab("deliver");
 $("receipt").onchange = () =>
   action(async () => {
     const f = $("receipt").files[0];
@@ -507,7 +585,7 @@ $("receipt").onchange = () =>
     $("native-log").textContent =
       r.test.status + " · " + r.test.stage + "\n" + r.test.stdout;
     log("로컬 pytest 기록 확인 · " + r.test.status);
-    history();
+    renderEvents();
     notice("입력과 패치 해시를 대조했습니다.");
   });
 action(async () => {

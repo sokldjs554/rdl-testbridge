@@ -19,7 +19,7 @@
         ><a href="https://github.com/sokldjs554/rdl-testbridge">GitHub ↗</a>
       </nav>
     </header>
-    <main>
+    <main id="workspace">
       <section class="mast">
         <div>
           <p class="kicker">레지스터 검증 작업대</p>
@@ -57,6 +57,9 @@
           <small>기본 명세 · 이전 실행 기록</small>
           <div id="ref-values"></div>
         </aside>
+        <button id="back" class="back" type="button" disabled>
+          ← 뒤로가기
+        </button>
         <div class="tabs" role="group" aria-label="검토 단계">
           <button data-tab="plan" aria-pressed="true">검증 계획</button
           ><button data-tab="inspect">근거 · 패치</button
@@ -193,6 +196,10 @@
       <footer>
         RDL TestBridge <span>SystemRDL · Python · Git patch</span>
       </footer>
+    </main>
+    <main id="help" class="guide" hidden>
+      <button id="help-back" type="button">← 작업대로 돌아가기</button>
+      <div id="help-content"></div>
     </main>
   </body>
 </html>
