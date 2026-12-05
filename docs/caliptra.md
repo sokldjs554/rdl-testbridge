@@ -55,7 +55,9 @@ make -C /tmp/caliptra-fw-build -f "$CALIPTRA_ROOT/tools/scripts/Makefile" \
 | 변경 후 원본 C smoke | 65,546 B | 24,624 B | 384 B | RV32 링크 및 이미지 생성 |
 | 생성 벡터 20개 추가 | 65,702 B | 24,704 B | 384 B | RV32 링크 및 이미지 생성 |
 
-`verilator` 타깃도 실제로 실행했다. 두 빌드 모두 펌웨어를 생성한 뒤 상위 파일 목록의 Arm AXI Protocol Checker `Axi4PC.sv`가 없어 중단됐다. 이 파일은 상위 저장소가 별도 배포 자료로 안내한다. 전체 Caliptra SoC에서 C smoke test의 동작은 미검증이다. 독립된 RTL 판정식에 대한 pytest 실행 및 C 펌웨어 링크는 각각 완료했다. [빌드 기록과 SHA-256](../examples/caliptra/evidence/firmware-build.json) · [상위 Verilator 환경 요구사항](https://github.com/chipsalliance/caliptra-rtl/blob/83423edead28c1fc47af892242d20927ac4c74b9/README.md#caliptra-top-verilator-steps) · [상위 파일 목록](https://github.com/chipsalliance/caliptra-rtl/blob/83423edead28c1fc47af892242d20927ac4c74b9/src/integration/config/caliptra_top_tb.vf#L625)
+초기 재현에서는 두 빌드 모두 펌웨어 이미지를 생성했으나, 상위 파일 목록에 지정된 Arm AXI Protocol Checker `Axi4PC.sv`가 없어 `verilator` 타깃이 중단됐다. [빌드 기록과 SHA-256](../examples/caliptra/evidence/firmware-build.json) · [상위 Verilator 환경 요구사항](https://github.com/chipsalliance/caliptra-rtl/blob/83423edead28c1fc47af892242d20927ac4c74b9/README.md#caliptra-top-verilator-steps) · [상위 파일 목록](https://github.com/chipsalliance/caliptra-rtl/blob/83423edead28c1fc47af892242d20927ac4c74b9/src/integration/config/caliptra_top_tb.vf#L625)
+
+후속 Codespaces 실행에서는 신규 RTL의 전체 칩 모델에서 DMA 스모크 테스트를 수행했다. 블록 크기를 각각 128바이트와 256바이트로 설정한 요청 직후에 DMA 오류 상태가 보고됐고, 이어서 `* TESTCASE PASSED`와 `VerilatorTB: End of sim`을 확인했다. 앞서 보고한 이전 19/21·신규 21/21은 각 RTL에서 추출한 DMA 길이 판정식의 pytest 결과다.
 
 ## 출처
 
