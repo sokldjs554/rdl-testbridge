@@ -295,17 +295,18 @@ function render() {
           : s.state.status === "approved"
             ? "현재 패치 승인됨 · 실행 대기"
             : dirty
-              ? "이전 승인 무효 · 재승인 필요"
+              ? "미실행 · 재승인 필요"
               : "Dry-run 완료 · 승인 대기";
-    const score = (rec) =>
-      rec.label +
+    const score = (rec, label = rec.label) =>
+      label +
       "　이전 " +
       rec.scores.base.join("/") +
       "　신규 " +
       rec.scores.head.join("/");
-    $("scores").textContent =
-      (s.previous ? "직전 · " + score(s.previous) + "\n현재 · " : "") +
-      score(s.last);
+    $("scores").textContent = dirty
+      ? score(s.last, "이전 패치 실행 결과")
+      : (s.previous ? "직전 · " + score(s.previous) + "\n현재 · " : "") +
+        score(s.last);
     $("runinfo").textContent =
       (dirty ? "표시된 점수는 수정 전 결과입니다. " : "") +
       "실행 범위는 이전·신규 RTL에서 각각 추출한 DMA 길이 판정식입니다. 공개 세션에서 승인자와 실행자 역할을 체험합니다.";

@@ -20,7 +20,8 @@ def exercise(browser, width, value):
     expect(p.locator("#run")).to_be_disabled()
     assert p.locator("#rows button").all_text_contents() == ["512", "1024", "2048"]
     p.click("#approve")
-    expect(p.locator("#run")).to_be_enabled()
+    p.click("#run")
+    expect(p.locator("#scores")).to_contain_text("현재 · 브라우저 실행", timeout=60000)
     p.get_by_role("button", name=str(value), exact=True).click()
     mobile = width < 790
     if mobile:
@@ -31,15 +32,17 @@ def exercise(browser, width, value):
     original_sha = p.locator("#patchsha").get_attribute("title")
     p.click("#add")
     expect(p.locator("#gitdiff .picked")).to_contain_text(f"check_value({hex(value)}, False)")
-    expect(p.locator("#state")).to_contain_text("재승인 필요")
+    expect(p.locator("#state")).to_have_text("미실행 · 재승인 필요")
     expect(p.locator("#run")).to_be_disabled()
     expect(p.locator("#export")).to_be_disabled()
-    expect(p.locator("#scores")).to_contain_text("신규 21/21")
+    expect(p.locator("#scores")).to_have_text("이전 패치 실행 결과　이전 19/21　신규 21/21")
     new_sha = p.locator("#patchsha").get_attribute("title")
     assert new_sha != original_sha
     p.click("#approve")
+    expect(p.locator("#state")).to_have_text("현재 패치 승인됨 · 실행 대기")
+    expect(p.locator("#scores")).to_contain_text("이전 패치 실행 결과")
     p.click("#run")
-    expect(p.locator("#scores")).to_contain_text("이전 19/22　신규 22/22", timeout=60000)
+    expect(p.locator("#scores")).to_contain_text("현재 · 브라우저 실행　이전 19/22　신규 22/22", timeout=60000)
     expect(p.locator("#scores")).to_contain_text("이전 19/21　신규 21/21")
     with p.expect_download() as dl:
         p.click("#export")
