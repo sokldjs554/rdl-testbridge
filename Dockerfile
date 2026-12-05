@@ -10,7 +10,7 @@ RUN --mount=type=secret,id=ca_bundle \
 COPY . .
 RUN --mount=type=secret,id=ca_bundle \
     if [ -f /run/secrets/ca_bundle ]; then export SSL_CERT_FILE=/run/secrets/ca_bundle; fi && \
-    uv sync --frozen && useradd --create-home --uid 10001 bridge && chown -R bridge /app
+    uv sync --frozen && useradd --create-home --uid 10001 bridge && install -d -o bridge -g bridge /home/bridge/state && chown -R bridge /app
 ENV PATH="/app/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 USER bridge
 CMD ["rdl-testbridge", "--help"]

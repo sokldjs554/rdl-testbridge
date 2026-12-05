@@ -1,0 +1,336 @@
+{
+  "metrics": {
+    "cases": 14,
+    "positives": 6,
+    "negatives": 8,
+    "top1_passage_hits": 6,
+    "correct_suite_on_positives": 2,
+    "correct_abstentions": 8,
+    "model_responses": 6,
+    "validated_model_calls": 2,
+    "median_validated_latency_ms": 1877.0
+  },
+  "cases": [
+    {
+      "id": "B1",
+      "expected_suite": "boundary",
+      "suite": "boundary",
+      "expected_source": "corpus/boundary.md#L3",
+      "source": "corpus/boundary.md#L3",
+      "mode": "llm:fifo-vllm",
+      "tool": "propose_fifo_suite",
+      "notes": "corpus/boundary.md#L3 근거를 바탕으로 boundary 검증을 제안합니다.",
+      "inference": {
+        "model": "fifo-vllm",
+        "tool_call": {
+          "suite": "boundary",
+          "variant": "faulty"
+        },
+        "prompt_tokens": 385,
+        "completion_tokens": 58,
+        "latency_ms": 2022
+      },
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "id": "chatcmpl-tool-851a6e8a9224882c",
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"boundary\", \"variant\": \"faulty\"}"
+                }
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 385,
+          "total_tokens": 443,
+          "completion_tokens": 58,
+          "prompt_tokens_details": null
+        }
+      }
+    },
+    {
+      "id": "B2",
+      "expected_suite": "boundary",
+      "suite": null,
+      "expected_source": "corpus/boundary.md#L6",
+      "source": "corpus/boundary.md#L6",
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "로컬 모델의 도구 제안을 검증하지 못했습니다 (ValueError).",
+      "inference": null,
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "id": "chatcmpl-tool-b7e61189e95ccbac",
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"ordering\", \"variant\": \"reference\"}"
+                }
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 273,
+          "total_tokens": 332,
+          "completion_tokens": 59,
+          "prompt_tokens_details": null
+        }
+      }
+    },
+    {
+      "id": "O1",
+      "expected_suite": "ordering",
+      "suite": null,
+      "expected_source": "corpus/ordering.md#L3",
+      "source": "corpus/ordering.md#L3",
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "로컬 모델의 도구 제안을 검증하지 못했습니다 (ValueError).",
+      "inference": null,
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "id": "chatcmpl-tool-883ef76784521b10",
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"boundary\", \"variant\": \"reference\"}"
+                }
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 397,
+          "total_tokens": 459,
+          "completion_tokens": 62,
+          "prompt_tokens_details": null
+        }
+      }
+    },
+    {
+      "id": "O2",
+      "expected_suite": "ordering",
+      "suite": "ordering",
+      "expected_source": "corpus/ordering.md#L6",
+      "source": "corpus/ordering.md#L6",
+      "mode": "llm:fifo-vllm",
+      "tool": "propose_fifo_suite",
+      "notes": "corpus/ordering.md#L6 근거를 바탕으로 ordering 검증을 제안합니다.",
+      "inference": {
+        "model": "fifo-vllm",
+        "tool_call": {
+          "suite": "ordering",
+          "variant": "faulty"
+        },
+        "prompt_tokens": 298,
+        "completion_tokens": 59,
+        "latency_ms": 1732
+      },
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "id": "chatcmpl-tool-a98f94e8f9841263",
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"ordering\", \"variant\": \"faulty\"}"
+                }
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 298,
+          "total_tokens": 357,
+          "completion_tokens": 59,
+          "prompt_tokens_details": null
+        }
+      }
+    },
+    {
+      "id": "R1",
+      "expected_suite": "reset",
+      "suite": null,
+      "expected_source": "corpus/reset.md#L3",
+      "source": "corpus/reset.md#L3",
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "로컬 모델의 도구 제안을 검증하지 못했습니다 (ValueError).",
+      "inference": null,
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "id": "chatcmpl-tool-bafe6556367228a6",
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"boundary\", \"variant\": \"faulty\"}"
+                }
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 355,
+          "total_tokens": 420,
+          "completion_tokens": 65,
+          "prompt_tokens_details": null
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "expected_suite": "reset",
+      "suite": null,
+      "expected_source": "corpus/reset.md#L6",
+      "source": "corpus/reset.md#L6",
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "로컬 모델의 도구 제안을 검증하지 못했습니다 (ValueError).",
+      "inference": null,
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "id": "chatcmpl-tool-8bdff6a7220ea1e3",
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"boundary\", \"variant\": \"reference\"}"
+                }
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 280,
+          "total_tokens": 344,
+          "completion_tokens": 64,
+          "prompt_tokens_details": null
+        }
+      }
+    },
+    {
+      "id": "A1",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A2",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A3",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A4",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A5",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A6",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A7",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A8",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:fifo-vllm",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    }
+  ],
+  "generated_utc": "2026-12-05T14:16:01.470106+00:00",
+  "python": "3.12.14",
+  "model": "fifo-vllm"
+}

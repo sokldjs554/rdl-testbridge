@@ -4,10 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#1d153b" />
-    <title>RDL TestBridge · 레지스터 변경 검토</title>
+    <title>RDL TestBridge · RTL 검증 콘솔</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
+    <script src="team.js" defer></script>
   </head>
   <body>
     <header>
@@ -22,11 +23,10 @@
     <main id="workspace">
       <section class="mast">
         <div>
-          <p class="kicker">레지스터 검증 작업대</p>
-          <h1>명세 변경 검토</h1>
+          <p class="kicker">설계 · 검증 / 실행 콘솔</p>
+          <h1>RTL 검증 콘솔</h1>
           <p>
-            변경된 허용값과 RTL 동작을 대조하고, 기존 검사에서 놓친 입력을 회귀
-            테스트에 추가합니다.
+            명세 변경이 기존 테스트를 빠져나갔는지 확인하고, 다음 회귀 검증에 넣을 패치를 만듭니다.
           </p>
           <button id="switch-example" type="button" disabled>
             PLL 실행 보류 사례 보기
@@ -36,6 +36,7 @@
           <label for="project">검토할 설계</label
           ><select id="project">
             <option value="caliptra">Caliptra · DMA 블록 크기</option>
+            <option value="fifo">동기 FIFO · 읽기/쓰기 순서와 경계</option>
             <option value="pll">PLL 분주기 · 조건부 명세 보류</option>
             <option value="counter">연습 설계 · ADC 샘플 수</option></select
           ><button id="import">내 프로젝트 열기</button
@@ -44,6 +45,13 @@
             >내 RDL과 테스트 연결 방법</a
           >
         </div>
+      </section>
+      <section id="fifo-config" class="querybox" hidden>
+        <label for="fifo-query">FIFO 검증 요청</label>
+        <input id="fifo-query" maxlength="400" value="가득 찬 FIFO에서 동시에 읽고 쓸 때 점유 수를 확인해 주세요." />
+        <label for="fifo-variant">RTL 변형</label>
+        <select id="fifo-variant"><option value="faulty">동시 쓰기 결함 주입</option><option value="reference">기준 설계</option></select>
+        <button id="fifo-search">근거 검색 · 계획 생성</button>
       </section>
       <div id="status" class="notice" role="status" aria-live="polite">
         검토 환경을 준비하고 있습니다…
@@ -57,10 +65,20 @@
           <span id="case-mode" class="tag"></span>
         </div>
         <p id="scenario" class="scenario"></p>
-        <aside id="reference" hidden>
-          <small>기본 명세 · 이전 실행 기록</small>
+        <section class="flow" aria-label="실행 진행 상태"><ol id="progress">
+          <li>계획</li><li>Dry-run</li><li>사람 승인</li><li>검증</li><li>결과</li>
+        </ol><div><span id="current-state"></span> <code id="run-code"></code></div>
+          <div class="flow-action"><div id="gate-controls" class="actions">
+                <button class="primary" id="dry">Dry-run 실행</button>
+                <button class="primary" id="approve" hidden>검토자로 승인</button>
+                <button id="deny" hidden>실행 반려</button>
+                <button class="primary" id="run" hidden>승인된 계획 실행</button>
+                <button id="restart" hidden>새 검토 시작</button></div>
+              <p id="gate-hint" class="gatehint"></p></div></section>
+        <details id="reference" hidden><summary>이전 Caliptra 실행과 비교</summary>
+          <small>이전 Linux 실행 기록 · DMA 길이 판정식</small>
           <div id="ref-values"></div>
-        </aside>
+        </details>
         <button id="back" class="back" type="button" disabled>
           ← 뒤로가기
         </button>
@@ -91,9 +109,9 @@
           </section>
           <div class="cols">
             <div>
-              <h3>무엇이 달라졌나요?</h3>
+              <h3 id="delta-title">명세 변경</h3>
               <p id="delta"></p>
-              <div class="specs">
+              <div id="specs" class="specs">
                 <div><small>변경 전</small><strong id="oldrule"></strong></div>
                 <div><small>변경 후</small><strong id="newrule"></strong></div>
               </div>
@@ -121,10 +139,11 @@
                 <dt>생성할 패치</dt>
                 <dd id="planned"></dd>
               </dl>
-              <button class="primary" id="run">계획 승인 · 검증 실행</button>
+
             </div>
           </div>
         </section>
+        <details class="audit"><summary>실행 이력 · 승인 근거</summary><p>공개 세션은 설계자와 검토자 역할을 모의합니다. 팀 서버는 사용자 토큰으로 역할을 구분하고 SQLite에 기록합니다.</p><ol id="timeline"></ol></details>
         <section id="inspect" class="panel" hidden>
           <h3>판단 근거</h3>
           <p>명세의 원문과 검색된 소비 코드 후보를 확인하세요.</p>
@@ -137,11 +156,12 @@
             <summary>다른 변경 항목 · 입력 해시</summary>
             <pre id="hashes"></pre>
           </details>
-          <h3>테스트 패치</h3>
+          <h3 id="diff-title">테스트 패치</h3>
           <p id="patch-note"></p>
           <pre id="diff" tabindex="0"></pre>
         </section>
         <section id="result" class="panel" hidden>
+          <div id="fifo-results" hidden></div><div id="register-results">
           <div id="native-results" hidden></div>
           <h3>패치 입력과 관측값</h3>
           <div id="scores" class="scores"></div>
@@ -180,16 +200,13 @@
           <p id="emptyrows" hidden>
             선택된 검사에서 불일치·미측정 입력이 없습니다.
           </p>
-          <button id="to-deliver">채택 여부 기록</button>
+          </div><button id="to-deliver">결과 내보내기</button>
         </section>
         <section id="deliver" class="panel" hidden>
           <div class="cols">
             <div>
-              <h3>채택 판단</h3>
-              <p>
-                검토한 패치와 입력 해시를 묶어 로컬 테스트 또는 코드 리뷰에
-                전달합니다.
-              </p>
+              <h3 id="handoff-title">패치 채택 판단</h3>
+              <p id="handoff-desc">검토한 패치와 입력 해시를 묶어 로컬 테스트 또는 코드 리뷰에 전달합니다.</p>
               <label for="note">검토 메모</label
               ><textarea
                 id="note"
@@ -197,7 +214,7 @@
                 maxlength="1500"
               ></textarea>
               <div class="actions">
-                <button id="accept" class="primary">
+                <button id="fifo-export" hidden>FIFO 실행 기록 저장</button><button id="accept" class="primary">
                   채택 · 검토 묶음 저장</button
                 ><button id="reject">반려 · 사유 저장</button>
               </div>
@@ -216,8 +233,24 @@
         </section>
       </article>
       <footer>
-        RDL TestBridge <span>SystemRDL · Python · Git patch</span>
+        RDL TestBridge <span>SystemRDL · Yosys · Icarus</span><a id="build-revision" hidden></a>
       </footer>
+    </main>
+    <main id="team" hidden>
+      <section class="mast"><div><p class="kicker">FastAPI · SQLite / 팀 서버</p><h1>RTL 검증 콘솔</h1><p>담당자 계정으로 검증을 요청하고, 같은 실행 번호에서 승인과 결과를 확인합니다.</p></div></section>
+      <div class="querybox"><label for="team-token">사용자 토큰</label><input id="team-token" type="password" autocomplete="off"><button id="team-auth">연결 · 계정 전환</button></div>
+      <p id="team-status" class="notice" role="status">서버 운영자가 발급한 토큰을 입력하세요.</p>
+      <div id="team-body" hidden><section id="team-new" class="querybox"><label for="team-project">검증 대상</label>
+        <select id="team-project"><option value="caliptra">Caliptra DMA</option><option value="fifo">동기 FIFO</option><option value="pll">조건부 PLL</option><option value="counter">ADC 샘플 수</option><option value="workspace">등록한 내 설계</option></select>
+        <select id="team-variant" aria-label="FIFO RTL" hidden><option value="faulty">결함 주입</option><option value="reference">기준</option></select>
+        <input id="team-request" aria-label="검증 요청" placeholder="예: DMA 허용 길이 변경을 확인해 주세요"><button id="team-create">계획 생성</button></section>
+        <section class="audit"><h3>최근 요청</h3><div id="team-list" class="actions"></div><button id="team-refresh">새로고침</button></section>
+        <article id="team-detail" hidden class="panel"><h2 id="team-title"></h2><code id="team-id"></code>
+          <div id="team-actions" class="actions"></div><h3>계획과 근거</h3><pre id="team-evidence"></pre>
+          <details><summary>실행 명령 · 패치</summary><pre id="team-plan"></pre></details>
+          <details><summary>Dry-run · 입력 해시</summary><pre id="team-preflight"></pre></details>
+          <h3>검증 결과</h3><pre id="team-result"></pre><h3>실행 기록</h3><pre id="team-events"></pre></article>
+      </div>
     </main>
     <main id="help" class="guide" hidden>
       <button id="help-back" type="button">← 작업대로 돌아가기</button>

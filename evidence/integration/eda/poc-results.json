@@ -1,0 +1,274 @@
+{
+  "scope": "One build per engine and variant; one run per suite. Wall time includes process startup.",
+  "platform": "Linux x86_64",
+  "sources_sha256": {
+    "rtl/sync_fifo.sv": "0c41fd86c7053794877cf708754ded53f2784611613e5628bfe4045c33da16bd",
+    "rtl/tb_fifo.sv": "d4a60d1285230ae2bb2f45f1a90bd5970a7359d79761398ea9790e124a148432"
+  },
+  "tools": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "vvp": "Icarus Verilog runtime version 12.0 (stable) ()",
+    "verilator": "Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)",
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0"
+  },
+  "builds": [
+    {
+      "engine": "icarus",
+      "variant": "reference",
+      "argv": [
+        "iverilog",
+        "-g2012",
+        "-Wall",
+        "-s",
+        "tb_fifo",
+        "-o",
+        "sim.vvp",
+        "rtl/sync_fifo.sv",
+        "rtl/tb_fifo.sv"
+      ],
+      "exit": 0,
+      "elapsed_ms": 7.869,
+      "log": "poc-build-icarus-reference.log"
+    },
+    {
+      "engine": "icarus",
+      "variant": "faulty",
+      "argv": [
+        "iverilog",
+        "-g2012",
+        "-Wall",
+        "-s",
+        "tb_fifo",
+        "-DFAULT_FULL_SWAP",
+        "-o",
+        "sim.vvp",
+        "rtl/sync_fifo.sv",
+        "rtl/tb_fifo.sv"
+      ],
+      "exit": 0,
+      "elapsed_ms": 6.839,
+      "log": "poc-build-icarus-faulty.log"
+    },
+    {
+      "engine": "verilator",
+      "variant": "reference",
+      "argv": [
+        "verilator",
+        "--binary",
+        "--timing",
+        "--top-module",
+        "tb_fifo",
+        "rtl/sync_fifo.sv",
+        "rtl/tb_fifo.sv"
+      ],
+      "exit": 0,
+      "elapsed_ms": 7916.64,
+      "log": "poc-build-verilator-reference.log"
+    },
+    {
+      "engine": "verilator",
+      "variant": "faulty",
+      "argv": [
+        "verilator",
+        "--binary",
+        "--timing",
+        "--top-module",
+        "tb_fifo",
+        "-DFAULT_FULL_SWAP",
+        "rtl/sync_fifo.sv",
+        "rtl/tb_fifo.sv"
+      ],
+      "exit": 0,
+      "elapsed_ms": 6970.888,
+      "log": "poc-build-verilator-faulty.log"
+    }
+  ],
+  "runs": [
+    {
+      "engine": "icarus",
+      "variant": "reference",
+      "suite": "boundary",
+      "verdict": "PASS",
+      "checks": 13,
+      "errors": 0,
+      "argv": [
+        "vvp",
+        "sim.vvp",
+        "+suite=boundary"
+      ],
+      "exit": 0,
+      "elapsed_ms": 11.937,
+      "stdout": "RESULT suite=boundary checks=13 errors=0\nrtl/tb_fifo.sv:82: $finish called at 136000 (1ps)\n"
+    },
+    {
+      "engine": "icarus",
+      "variant": "reference",
+      "suite": "ordering",
+      "verdict": "PASS",
+      "checks": 10,
+      "errors": 0,
+      "argv": [
+        "vvp",
+        "sim.vvp",
+        "+suite=ordering"
+      ],
+      "exit": 0,
+      "elapsed_ms": 5.019,
+      "stdout": "RESULT suite=ordering checks=10 errors=0\nrtl/tb_fifo.sv:82: $finish called at 106000 (1ps)\n"
+    },
+    {
+      "engine": "icarus",
+      "variant": "reference",
+      "suite": "reset",
+      "verdict": "PASS",
+      "checks": 7,
+      "errors": 0,
+      "argv": [
+        "vvp",
+        "sim.vvp",
+        "+suite=reset"
+      ],
+      "exit": 0,
+      "elapsed_ms": 4.906,
+      "stdout": "RESULT suite=reset checks=7 errors=0\nrtl/tb_fifo.sv:82: $finish called at 76000 (1ps)\n"
+    },
+    {
+      "engine": "icarus",
+      "variant": "faulty",
+      "suite": "boundary",
+      "verdict": "FAIL",
+      "checks": 13,
+      "errors": 6,
+      "argv": [
+        "vvp",
+        "sim.vvp",
+        "+suite=boundary"
+      ],
+      "exit": 0,
+      "elapsed_ms": 4.877,
+      "stdout": "MISMATCH step=8 rst=0 push=1 pop=1 expected_count=4 actual_count=3 expected_full=1 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=11 actual_dout=11\nMISMATCH step=9 rst=0 push=0 pop=1 expected_count=3 actual_count=2 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=22 actual_dout=22\nMISMATCH step=10 rst=0 push=0 pop=1 expected_count=2 actual_count=1 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=33 actual_dout=33\nMISMATCH step=11 rst=0 push=0 pop=1 expected_count=1 actual_count=0 expected_full=0 actual_full=0 expected_empty=0 actual_empty=1 expected_dout=44 actual_dout=44\nMISMATCH step=12 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44\nMISMATCH step=13 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44\nRESULT suite=boundary checks=13 errors=6\nrtl/tb_fifo.sv:82: $finish called at 136000 (1ps)\n"
+    },
+    {
+      "engine": "icarus",
+      "variant": "faulty",
+      "suite": "ordering",
+      "verdict": "PASS",
+      "checks": 10,
+      "errors": 0,
+      "argv": [
+        "vvp",
+        "sim.vvp",
+        "+suite=ordering"
+      ],
+      "exit": 0,
+      "elapsed_ms": 5.593,
+      "stdout": "RESULT suite=ordering checks=10 errors=0\nrtl/tb_fifo.sv:82: $finish called at 106000 (1ps)\n"
+    },
+    {
+      "engine": "icarus",
+      "variant": "faulty",
+      "suite": "reset",
+      "verdict": "PASS",
+      "checks": 7,
+      "errors": 0,
+      "argv": [
+        "vvp",
+        "sim.vvp",
+        "+suite=reset"
+      ],
+      "exit": 0,
+      "elapsed_ms": 8.217,
+      "stdout": "RESULT suite=reset checks=7 errors=0\nrtl/tb_fifo.sv:82: $finish called at 76000 (1ps)\n"
+    },
+    {
+      "engine": "verilator",
+      "variant": "reference",
+      "suite": "boundary",
+      "verdict": "PASS",
+      "checks": 13,
+      "errors": 0,
+      "argv": [
+        "./obj_dir/Vtb_fifo",
+        "+suite=boundary"
+      ],
+      "exit": 0,
+      "elapsed_ms": 2.919,
+      "stdout": "RESULT suite=boundary checks=13 errors=0\n- rtl/tb_fifo.sv:82: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01\n- Verilator: $finish at 140ns; walltime 0.000 s; speed 359.349 us/s\n- Verilator: cpu 0.000 s on 1 threads; alloced 33 MB\n"
+    },
+    {
+      "engine": "verilator",
+      "variant": "reference",
+      "suite": "ordering",
+      "verdict": "PASS",
+      "checks": 10,
+      "errors": 0,
+      "argv": [
+        "./obj_dir/Vtb_fifo",
+        "+suite=ordering"
+      ],
+      "exit": 0,
+      "elapsed_ms": 2.034,
+      "stdout": "RESULT suite=ordering checks=10 errors=0\n- rtl/tb_fifo.sv:82: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01\n- Verilator: $finish at 110ns; walltime 0.000 s; speed 295.929 us/s\n- Verilator: cpu 0.000 s on 1 threads; alloced 33 MB\n"
+    },
+    {
+      "engine": "verilator",
+      "variant": "reference",
+      "suite": "reset",
+      "verdict": "PASS",
+      "checks": 7,
+      "errors": 0,
+      "argv": [
+        "./obj_dir/Vtb_fifo",
+        "+suite=reset"
+      ],
+      "exit": 0,
+      "elapsed_ms": 1.965,
+      "stdout": "RESULT suite=reset checks=7 errors=0\n- rtl/tb_fifo.sv:82: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01\n- Verilator: $finish at 80ns; walltime 0.000 s; speed 244.392 us/s\n- Verilator: cpu 0.000 s on 1 threads; alloced 33 MB\n"
+    },
+    {
+      "engine": "verilator",
+      "variant": "faulty",
+      "suite": "boundary",
+      "verdict": "FAIL",
+      "checks": 13,
+      "errors": 6,
+      "argv": [
+        "./obj_dir/Vtb_fifo",
+        "+suite=boundary"
+      ],
+      "exit": 0,
+      "elapsed_ms": 3.246,
+      "stdout": "MISMATCH step=8 rst=0 push=1 pop=1 expected_count=4 actual_count=3 expected_full=1 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=11 actual_dout=11\nMISMATCH step=9 rst=0 push=0 pop=1 expected_count=3 actual_count=2 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=22 actual_dout=22\nMISMATCH step=10 rst=0 push=0 pop=1 expected_count=2 actual_count=1 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=33 actual_dout=33\nMISMATCH step=11 rst=0 push=0 pop=1 expected_count=1 actual_count=0 expected_full=0 actual_full=0 expected_empty=0 actual_empty=1 expected_dout=44 actual_dout=44\nMISMATCH step=12 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44\nMISMATCH step=13 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44\nRESULT suite=boundary checks=13 errors=6\n- rtl/tb_fifo.sv:82: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01\n- Verilator: $finish at 140ns; walltime 0.000 s; speed 368.488 us/s\n- Verilator: cpu 0.000 s on 1 threads; alloced 33 MB\n"
+    },
+    {
+      "engine": "verilator",
+      "variant": "faulty",
+      "suite": "ordering",
+      "verdict": "PASS",
+      "checks": 10,
+      "errors": 0,
+      "argv": [
+        "./obj_dir/Vtb_fifo",
+        "+suite=ordering"
+      ],
+      "exit": 0,
+      "elapsed_ms": 5.817,
+      "stdout": "RESULT suite=ordering checks=10 errors=0\n- rtl/tb_fifo.sv:82: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01\n- Verilator: $finish at 110ns; walltime 0.000 s; speed 258.592 us/s\n- Verilator: cpu 0.000 s on 1 threads; alloced 33 MB\n"
+    },
+    {
+      "engine": "verilator",
+      "variant": "faulty",
+      "suite": "reset",
+      "verdict": "PASS",
+      "checks": 7,
+      "errors": 0,
+      "argv": [
+        "./obj_dir/Vtb_fifo",
+        "+suite=reset"
+      ],
+      "exit": 0,
+      "elapsed_ms": 3.093,
+      "stdout": "RESULT suite=reset checks=7 errors=0\n- rtl/tb_fifo.sv:82: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01\n- Verilator: $finish at 80ns; walltime 0.000 s; speed 187.952 us/s\n- Verilator: cpu 0.000 s on 1 threads; alloced 33 MB\n"
+    }
+  ]
+}

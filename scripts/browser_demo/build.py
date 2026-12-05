@@ -115,11 +115,21 @@ def build():
                 raise ValueError("PLL evidence changed. Re-run the local model review.")
             pack["model_review"] = recorded["model_review"]
         (OUT / f"{name}.review.json").write_text(json.dumps(pack, ensure_ascii=False))
+    from build_fifo import build as build_fifo
+    build_fifo(OUT)
+    shutil.copy(Path(__file__).with_name("fifo.py"), OUT)
+    shutil.copy(SOURCE / "team/policy.py", OUT)
+    shutil.copy(SOURCE / "team/retrieval.py", OUT)
+    shutil.copytree(SOURCE / "team/corpus", OUT / "corpus", dirs_exist_ok=True)
+    shutil.copy(Path(__file__).with_name("session.py"), OUT)
     counts = {}
     for rev in ("base", "head"):
         prior = json.loads((ROOT / f"evidence/examples/caliptra/verify-{rev}.json").read_text())
         counts[rev] = {stage: [len(prior[stage]["passed"]), len(prior[stage]["collected"])] for stage in ("baseline", "after")}
     (OUT / "reference.json").write_text(json.dumps(counts))
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    (OUT / "build.json").write_text(json.dumps({"revision": revision}))
+
     with zipfile.ZipFile(OUT / "workbench-offline.zip", "w", zipfile.ZIP_DEFLATED) as archive:
         for file in sorted(OUT.rglob("*")):
             if file.is_file() and file.name != "workbench-offline.zip" and "__pycache__" not in file.parts:

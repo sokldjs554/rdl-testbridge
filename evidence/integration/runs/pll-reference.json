@@ -1,0 +1,82 @@
+{
+  "approved_by": null,
+  "attempt": 1,
+  "citations": [
+    {
+      "kind": "consumer",
+      "source": "driver.c#L4",
+      "text": "*divider = value;"
+    },
+    {
+      "kind": "consumer",
+      "source": "test_divider.py#L8",
+      "text": "samples = {int(row[\"divider\"]): int(row[\"accepted\"]) for row in csv.DictReader(stream)}"
+    },
+    {
+      "kind": "consumer",
+      "source": "divider.csv#L1",
+      "text": "divider,accepted"
+    },
+    {
+      "kind": "consumer",
+      "source": "driver.c#L3",
+      "text": "void set_clock_divider(volatile uint32_t *divider, uint32_t value) {"
+    },
+    {
+      "kind": "consumer",
+      "source": "test_divider.py#L7",
+      "text": "with Path(__file__).with_name(\"divider.csv\").open() as stream:"
+    },
+    {
+      "kind": "before",
+      "source": "before.rdl#L3",
+      "text": "Valid values are 1 through 4."
+    },
+    {
+      "kind": "after",
+      "source": "after.rdl#L3",
+      "text": "Valid values are 1 through 4 only when pll_locked is asserted."
+    }
+  ],
+  "created_at": "2026-12-05T14:13:11.051+00:00",
+  "created_by": "design",
+  "digest": null,
+  "dry_run_by": null,
+  "extra": [],
+  "id": "18ce20fc9e094c288039984c45163f93",
+  "inference": {
+    "action": null,
+    "evidence_ids": [],
+    "inference": {
+      "completion_tokens": 33,
+      "latency_ms": 1981,
+      "model": "Qwen3-0.6B-Q4_K_M",
+      "prompt_tokens": 486
+    },
+    "reason": "model_abstained",
+    "status": "abstain"
+  },
+  "model_mode": "systemrdl-evidence",
+  "notes": "Changed description does not establish a new, unambiguous numeric contract.",
+  "parent": null,
+  "plan": null,
+  "preflight": null,
+  "previous_attempts": [],
+  "project": "pll",
+  "request": "Verify the selected register change",
+  "result": null,
+  "status": "held",
+  "suite": "pll",
+  "tool": null,
+  "variant": "reference",
+  "events": [
+    {
+      "timestamp": "2026-12-05T14:13:13.039+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "create",
+      "status": "held",
+      "detail": "Changed description does not establish a new, unambiguous numeric contract."
+    }
+  ]
+}

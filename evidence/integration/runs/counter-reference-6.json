@@ -1,0 +1,393 @@
+{
+  "approved_by": "peer",
+  "attempt": 1,
+  "citations": [
+    {
+      "kind": "consumer",
+      "source": "count.sv#L2",
+      "text": "module sample_count(input [3:0] value, output base_ok, head_ok);"
+    },
+    {
+      "kind": "consumer",
+      "source": "count.sv#L10",
+      "text": "sample_count dut(value, base_ok, head_ok);"
+    },
+    {
+      "kind": "before",
+      "source": "before.rdl#L3",
+      "text": "Valid values are 2 through 5."
+    },
+    {
+      "kind": "after",
+      "source": "after.rdl#L3",
+      "text": "Valid values are 2 through 9."
+    }
+  ],
+  "created_at": "2026-12-05T14:13:13.044+00:00",
+  "created_by": "design",
+  "digest": "a9265c7daabda3017cf70c1c76180420f268acdebcd1ddc3fce8befc2f1e8d40",
+  "dry_run_by": "design",
+  "extra": [
+    6
+  ],
+  "id": "4429eacac19d4cfb8c6ec2b3eaeef6e2",
+  "inference": {
+    "action": "inspect_consumer",
+    "evidence_ids": [
+      "E1",
+      "E2"
+    ],
+    "inference": {
+      "completion_tokens": 40,
+      "latency_ms": 1851,
+      "model": "Qwen3-0.6B-Q4_K_M",
+      "prompt_tokens": 374
+    },
+    "reason": "inspect_cited_lines",
+    "status": "suggestion"
+  },
+  "model_mode": "systemrdl-evidence",
+  "notes": "New description declares an explicit numeric value domain.",
+  "parent": null,
+  "plan": {
+    "commands": [
+      [
+        "git",
+        "apply",
+        "--whitespace=nowarn",
+        "--check",
+        "candidate.patch"
+      ],
+      [
+        "git",
+        "apply",
+        "--whitespace=nowarn",
+        "candidate.patch"
+      ],
+      [
+        "/workspace/work/rdl-pages-release/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "-p",
+        "rdl_testbridge_receipt",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir",
+        "<snapshot>"
+      ]
+    ],
+    "entity": "adc.sample_count",
+    "file": "test_count.py",
+    "input_hashes": {
+      "after.rdl": "60002658b91750b16a9265e9a9d25baefaf92acde97f5200c73daf9a0e642623",
+      "before.rdl": "eb1e834f8fce016a5d9c29e001ea7b3392ef5ff0f7a45ac5021405be3272315f",
+      "case.toml": "7bae731f939d2205a896ee6aa814095cd015d9c8902d13972c4797a80c0131ab",
+      "count.sv": "a228093e459269b53b7b92950c710ed073a36ef03b0340a0000210bf9e89db66",
+      "test_count.py": "7e884550ed56a294084048652732614273e14aaa8ff46be0cdfe97ffcaae499a"
+    },
+    "nested_tools": [
+      "iverilog",
+      "vvp"
+    ],
+    "patch": "diff --git a/test_count.py b/test_count.py\nindex 277d7346235f607b99de9ba78d6c9b07b32b0924..7644165335692207fd8ecd289909d00b554ba994\n--- a/test_count.py\n+++ b/test_count.py\n@@ -32,3 +32,48 @@\n \n if __name__ == \"__main__\":\n     print(observation_csv(), end=\"\")\n+\n+\n+def test_rdl_adc_sample_count_87cf09b695ba0bdd_0x0():\n+    result = check_value(0x0, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_adc_sample_count_87cf09b695ba0bdd_0x1():\n+    result = check_value(0x1, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_adc_sample_count_87cf09b695ba0bdd_0x2():\n+    result = check_value(0x2, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_adc_sample_count_87cf09b695ba0bdd_0x3():\n+    result = check_value(0x3, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6():\n+    result = check_value(0x6, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8():\n+    result = check_value(0x8, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9():\n+    result = check_value(0x9, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_adc_sample_count_87cf09b695ba0bdd_0xa():\n+    result = check_value(0xa, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_adc_sample_count_87cf09b695ba0bdd_0xf():\n+    result = check_value(0xf, False)\n+    assert result is None or result is True\n",
+    "patch_sha256": "c321a0a1bff8f2d1a205420416bbc28dde48d2df9e8489f7dbf894d6bfada9c5",
+    "project": "counter",
+    "revision_variable": "COUNT_REVISION",
+    "revisions": [
+      "base",
+      "head"
+    ],
+    "timeout_seconds_per_revision": 60,
+    "tool": "SystemRDL / git apply / pytest / Icarus Verilog",
+    "vectors": [
+      {
+        "accepted": false,
+        "reason": "unsigned minimum, outside head rule",
+        "value": 0
+      },
+      {
+        "accepted": false,
+        "reason": "lower neighbor",
+        "value": 1
+      },
+      {
+        "accepted": true,
+        "reason": "inclusive range boundary",
+        "value": 2
+      },
+      {
+        "accepted": true,
+        "reason": "upper neighbor",
+        "value": 3
+      },
+      {
+        "accepted": true,
+        "reason": "first value above prior upper bound",
+        "value": 6
+      },
+      {
+        "accepted": true,
+        "reason": "lower neighbor",
+        "value": 8
+      },
+      {
+        "accepted": true,
+        "reason": "inclusive range boundary",
+        "value": 9
+      },
+      {
+        "accepted": false,
+        "reason": "upper neighbor",
+        "value": 10
+      },
+      {
+        "accepted": false,
+        "reason": "unsigned maximum",
+        "value": 15
+      }
+    ]
+  },
+  "preflight": {
+    "checks": [
+      "Resolved and fingerprinted the required EDA executables.",
+      "Recorded SHA-256 fingerprints for the RTL and testbench.",
+      "Fixed command arguments and per-command timeout are available for review."
+    ],
+    "executable_hashes": {
+      "/workspace/work/rdl-pages-release/.venv/bin/python": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "git": "64873200c15dcbcdfa54d9831b8b336bb57da7e661141b7f9ea04b6fe7f14515",
+      "iverilog": "a604ab7d1bcb15c30dfe93331295558ccea1aa0b4b2d54a79c255d1353a13148",
+      "vvp": "067f8881563cc70ff5f5c88d339bf863383121bd7c993e18b378e8bee5c0fa86"
+    },
+    "executables": {
+      "/workspace/work/rdl-pages-release/.venv/bin/python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "git": "/usr/local/bin/git",
+      "iverilog": "/workspace/work/tooling/bin/iverilog",
+      "vvp": "/workspace/work/tooling/bin/vvp"
+    },
+    "input_hashes": {
+      "after.rdl": "60002658b91750b16a9265e9a9d25baefaf92acde97f5200c73daf9a0e642623",
+      "before.rdl": "eb1e834f8fce016a5d9c29e001ea7b3392ef5ff0f7a45ac5021405be3272315f",
+      "case.toml": "7bae731f939d2205a896ee6aa814095cd015d9c8902d13972c4797a80c0131ab",
+      "count.sv": "a228093e459269b53b7b92950c710ed073a36ef03b0340a0000210bf9e89db66",
+      "test_count.py": "7e884550ed56a294084048652732614273e14aaa8ff46be0cdfe97ffcaae499a"
+    },
+    "patch_check": {
+      "argv": [
+        "git",
+        "apply",
+        "--whitespace=nowarn",
+        "--check",
+        "candidate.patch"
+      ],
+      "returncode": 0
+    },
+    "timeout_seconds": 60
+  },
+  "previous_attempts": [],
+  "project": "counter",
+  "request": "Verify the selected register change",
+  "result": {
+    "patch_sha256": "c321a0a1bff8f2d1a205420416bbc28dde48d2df9e8489f7dbf894d6bfada9c5",
+    "report": {
+      "evidence_lines": [
+        "base · baseline 1/1 · patched 7/10 · exit 1",
+        "head · baseline 1/1 · patched 10/10 · exit 0"
+      ],
+      "sources": [
+        "after.rdl",
+        "before.rdl",
+        "case.toml",
+        "count.sv",
+        "test_count.py"
+      ],
+      "summary": "base · baseline 1/1 · patched 7/10 · exit 1 | head · baseline 1/1 · patched 10/10 · exit 0"
+    },
+    "revisions": {
+      "base": {
+        "after": {
+          "assertions": [
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9"
+          ],
+          "collected": [
+            "test_count.py::test_nominal",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x0",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x1",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x2",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x3",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xa",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xf"
+          ],
+          "failed": [
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9"
+          ],
+          "passed": [
+            "test_count.py::test_nominal",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x0",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x1",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x2",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x3",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xa",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xf"
+          ],
+          "returncode": 1,
+          "skipped": [],
+          "stdout": ".....FFF..                                                               [100%]\n=================================== FAILURES ===================================\n________________ test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6 ________________\ntest_count.py:58: in test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6\n    result = check_value(0x6, True)\n             ^^^^^^^^^^^^^^^^^^^^^^\ntest_count.py:26: in check_value\n    assert observed == accepted, f\"{revision}: input {value}; expected {accepted}, observed {observed}\"\nE   AssertionError: base: input 6; expected True, observed False\nE   assert False == True\n________________ test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8 ________________\ntest_count.py:63: in test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8\n    result = check_value(0x8, True)\n             ^^^^^^^^^^^^^^^^^^^^^^\ntest_count.py:26: in check_value\n    assert observed == accepted, f\"{revision}: input {value}; expected {accepted}, observed {observed}\"\nE   AssertionError: base: input 8; expected True, observed False\nE   assert False == True\n________________ test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9 ________________\ntest_count.py:68: in test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9\n    result = check_value(0x9, True)\n             ^^^^^^^^^^^^^^^^^^^^^^\ntest_count.py:26: in check_value\n    assert observed == accepted, f\"{revision}: input {value}; expected {accepted}, observed {observed}\"\nE   AssertionError: base: input 9; expected True, observed False\nE   assert False == True\n=========================== short test summary info ============================\nFAILED test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6 - Assert...\nFAILED test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8 - Assert...\nFAILED test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9 - Assert...\n3 failed, 7 passed in 0.05s\n"
+        },
+        "baseline": {
+          "assertions": [],
+          "collected": [
+            "test_count.py::test_nominal"
+          ],
+          "failed": [],
+          "passed": [
+            "test_count.py::test_nominal"
+          ],
+          "returncode": 0,
+          "skipped": [],
+          "stdout": ".                                                                        [100%]\n1 passed in 0.02s\n"
+        },
+        "generated_tests": [
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x0",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x1",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x2",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x3",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xa",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xf"
+        ],
+        "returncode": 1,
+        "stage": "after",
+        "status": "failed",
+        "stdout": ".....FFF..                                                               [100%]\n=================================== FAILURES ===================================\n________________ test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6 ________________\ntest_count.py:58: in test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6\n    result = check_value(0x6, True)\n             ^^^^^^^^^^^^^^^^^^^^^^\ntest_count.py:26: in check_value\n    assert observed == accepted, f\"{revision}: input {value}; expected {accepted}, observed {observed}\"\nE   AssertionError: base: input 6; expected True, observed False\nE   assert False == True\n________________ test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8 ________________\ntest_count.py:63: in test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8\n    result = check_value(0x8, True)\n             ^^^^^^^^^^^^^^^^^^^^^^\ntest_count.py:26: in check_value\n    assert observed == accepted, f\"{revision}: input {value}; expected {accepted}, observed {observed}\"\nE   AssertionError: base: input 8; expected True, observed False\nE   assert False == True\n________________ test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9 ________________\ntest_count.py:68: in test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9\n    result = check_value(0x9, True)\n             ^^^^^^^^^^^^^^^^^^^^^^\ntest_count.py:26: in check_value\n    assert observed == accepted, f\"{revision}: input {value}; expected {accepted}, observed {observed}\"\nE   AssertionError: base: input 9; expected True, observed False\nE   assert False == True\n=========================== short test summary info ============================\nFAILED test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6 - Assert...\nFAILED test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8 - Assert...\nFAILED test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9 - Assert...\n3 failed, 7 passed in 0.05s\n"
+      },
+      "head": {
+        "after": {
+          "assertions": [],
+          "collected": [
+            "test_count.py::test_nominal",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x0",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x1",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x2",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x3",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xa",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xf"
+          ],
+          "failed": [],
+          "passed": [
+            "test_count.py::test_nominal",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x0",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x1",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x2",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x3",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xa",
+            "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xf"
+          ],
+          "returncode": 0,
+          "skipped": [],
+          "stdout": "..........                                                               [100%]\n10 passed in 0.03s\n"
+        },
+        "baseline": {
+          "assertions": [],
+          "collected": [
+            "test_count.py::test_nominal"
+          ],
+          "failed": [],
+          "passed": [
+            "test_count.py::test_nominal"
+          ],
+          "returncode": 0,
+          "skipped": [],
+          "stdout": ".                                                                        [100%]\n1 passed in 0.02s\n"
+        },
+        "generated_tests": [
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x0",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x1",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x2",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x3",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x6",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x8",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0x9",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xa",
+          "test_count.py::test_rdl_adc_sample_count_87cf09b695ba0bdd_0xf"
+        ],
+        "returncode": 0,
+        "stage": "after",
+        "status": "passed",
+        "stdout": "..........                                                               [100%]\n10 passed in 0.03s\n"
+      }
+    },
+    "verdict": "FAIL"
+  },
+  "status": "completed",
+  "suite": "counter",
+  "tool": "SystemRDL / git apply / pytest / Icarus Verilog",
+  "variant": "reference",
+  "events": [
+    {
+      "timestamp": "2026-12-05T14:13:14.907+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "create",
+      "status": "proposed",
+      "detail": "New description declares an explicit numeric value domain."
+    },
+    {
+      "timestamp": "2026-12-05T14:13:14.981+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "dry_run",
+      "status": "awaiting_approval",
+      "detail": "a9265c7daabda3017cf70c1c76180420f268acdebcd1ddc3fce8befc2f1e8d40"
+    },
+    {
+      "timestamp": "2026-12-05T14:13:14.983+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "denied",
+      "status": "awaiting_approval",
+      "detail": "execute: execute cannot proceed from awaiting_approval."
+    },
+    {
+      "timestamp": "2026-12-05T14:13:14.984+00:00",
+      "actor": "peer",
+      "role": "reviewer",
+      "action": "approve",
+      "status": "approved",
+      "detail": "a9265c7daabda3017cf70c1c76180420f268acdebcd1ddc3fce8befc2f1e8d40"
+    },
+    {
+      "timestamp": "2026-12-05T14:13:14.986+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "execute",
+      "status": "running",
+      "detail": "a9265c7daabda3017cf70c1c76180420f268acdebcd1ddc3fce8befc2f1e8d40"
+    },
+    {
+      "timestamp": "2026-12-05T14:13:17.966+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "finish",
+      "status": "completed",
+      "detail": "FAIL"
+    }
+  ]
+}

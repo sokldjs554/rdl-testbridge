@@ -1,0 +1,569 @@
+{
+  "approved_by": "peer",
+  "attempt": 1,
+  "citations": [
+    {
+      "kind": "consumer",
+      "source": "upstream/base/smoke_test_dma.c#L393",
+      "text": "if (soc_ifc_axi_dma_read_mbox_payload_no_wait(AXI_FIFO_BASE_ADDR, 0x0, 1, 0x3F5C, 256)) {"
+    },
+    {
+      "kind": "consumer",
+      "source": "upstream/head/smoke_test_dma.c#L394",
+      "text": "if (soc_ifc_axi_dma_read_mbox_payload_no_wait(AXI_FIFO_BASE_ADDR, 0x0, 1, 0x3F5C, 64)) {"
+    },
+    {
+      "kind": "consumer",
+      "source": "upstream/head/axi_dma_ctrl.sv#L546",
+      "text": "(hwif_out.block_size.size.value > 12'd64) ||"
+    },
+    {
+      "kind": "consumer",
+      "source": "upstream/base/smoke_test_dma.c#L175",
+      "text": "soc_ifc_axi_dma_send_ahb_payload(AXI_SRAM_BASE_ADDR, 0, post_rst_send_payload, 16*4, 0);"
+    },
+    {
+      "kind": "consumer",
+      "source": "upstream/head/smoke_test_dma.c#L176",
+      "text": "soc_ifc_axi_dma_send_ahb_payload(AXI_SRAM_BASE_ADDR, 0, post_rst_send_payload, 16*4, 0);"
+    },
+    {
+      "kind": "consumer",
+      "source": "upstream/head/axi_dma_ctrl.sv#L532",
+      "text": "cmd_inv_aes_block_size = hwif_out.ctrl.aes_mode_en.value && hwif_out.block_size.size.value != '0;"
+    },
+    {
+      "kind": "before",
+      "source": "upstream/base/axi_dma_reg.rdl#L232",
+      "text": "Byte size of individual blocks to send as part of the total\nByte Count. This register indicates what granularity of AXI\ntransactions are issued at a time.\nWhen non-zero, this field instructs the DMA to wait for the\ninput “recovery_data_avail” (a.k.a. payload_available) to be\nset to 1 before issuing each transaction.\nTotal burst is done once “Byte_count/block_size” transactions\nhave completed.\nAfter completion of a burst, if recovery_data_avail is set,\nthe subsequent burst will be issued. Otherwise, DMA will wait\nfor recovery_data_avail to be set.\nIf block_size is larger than the maximum legal AXI burst length,\nit will be further subdivided to multiple smaller bursts.\nWhen zero, DMA issues AXI transactions of maximum size\nwithout any stalls in between transactions.\nMust be a multiple of AXI data width. If block size is not\naligned to the AXI data width, it will be rounded down.\nMust be a power of 2.\nValue of 4096 or larger is unsupported – AXI native maximum size is 4096."
+    },
+    {
+      "kind": "after",
+      "source": "upstream/head/axi_dma_reg.rdl#L232",
+      "text": "Byte size of individual blocks to send as part of the total\nByte Count. This register indicates what granularity of AXI\ntransactions are issued at a time.\nWhen non-zero, this field instructs the DMA to wait for the\ninput “recovery_data_avail” (a.k.a. payload_available) to be\nset to 1 before issuing each transaction.\nTotal burst is done once “Byte_count/block_size” transactions\nhave completed.\nAfter completion of a burst, if recovery_data_avail is set,\nthe subsequent burst will be issued. Otherwise, DMA will wait\nfor recovery_data_avail to be set.\nWhen zero, DMA issues AXI transactions of maximum size\nwithout any stalls in between transactions.\nSupported non-zero values are 4, 8, 16, 32, and 64 bytes.\nValues larger than 64 bytes are unsupported.\nMust be a multiple of AXI data width and a power of 2."
+    }
+  ],
+  "created_at": "2026-12-05T14:12:56.488+00:00",
+  "created_by": "design",
+  "digest": "748c3a8032471341f7145ee349395e9b40f1880c3b4e43a103d54efb2620867b",
+  "dry_run_by": "design",
+  "extra": [],
+  "id": "c42bb2527064429a80168690a2286814",
+  "inference": {
+    "action": "inspect_counterexample",
+    "evidence_ids": [
+      "E1"
+    ],
+    "inference": {
+      "completion_tokens": 36,
+      "latency_ms": 4465,
+      "model": "Qwen3-0.6B-Q4_K_M",
+      "prompt_tokens": 650
+    },
+    "reason": "inspect_cited_lines",
+    "status": "suggestion"
+  },
+  "model_mode": "systemrdl-evidence",
+  "notes": "New description declares an explicit numeric value domain.",
+  "parent": null,
+  "plan": {
+    "commands": [
+      [
+        "git",
+        "apply",
+        "--whitespace=nowarn",
+        "--check",
+        "candidate.patch"
+      ],
+      [
+        "git",
+        "apply",
+        "--whitespace=nowarn",
+        "candidate.patch"
+      ],
+      [
+        "/workspace/work/rdl-pages-release/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "-p",
+        "rdl_testbridge_receipt",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir",
+        "<snapshot>"
+      ]
+    ],
+    "entity": "axi_dma_reg.block_size",
+    "file": "test_dma_block_size.py",
+    "input_hashes": {
+      "case.toml": "123b26154e8ff620a8faebf6a3a2699edd318ce270dbedfeb0d181f1cd6c0324",
+      "cosmetic.toml": "6dad4127beb25ef20a426b55f38239018184bd0988ffdec0cd982399d89a37c2",
+      "evidence/firmware-build.json": "83737ba4e13e35fadcad1b74dfa0bdf2d80b53b26453fdbdb17059f864787ac5",
+      "evidence/smoke_test_dma.patch": "5f795320271c572cae58439a06d09143840c53d66c763c8059ac5a1b31f6fe8e",
+      "native_patch.py": "4442e7d90a34ca269f91a2d9fc8fc1277f5ebdf62309e7e6b1fcb0aa3c0c88b4",
+      "test_dma_block_size.py": "312f5d890abc542176f6f345bb4c51b78f2009ce5793086cdbcdeb45d617c4fd",
+      "upstream/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "upstream/base/axi_dma_ctrl.sv": "9d789df0dafb70f325a1c5e3e24c47abf14304fae68cec7fc5c08f4eb4e38929",
+      "upstream/base/axi_dma_reg.rdl": "2dc96c4375ede93855a05ad09dcd97c846fc36827056b0375a690f77da0be684",
+      "upstream/base/smoke_test_dma.c": "b859d3209f8428d9ecbc7fc7a367b1f2cb6fa2dbd56e78c9fed4e4d02fca966a",
+      "upstream/base/soc_ifc.c": "83ccfecd847727ae5289bba2b152fac4c1f9f978d2ccb994b61e771a3ded0bd9",
+      "upstream/docs-base/axi_dma_reg.rdl": "217c7b58698cf5909a8bca865bb130817f4b6f139a716c33e7681a2e9749f6fa",
+      "upstream/docs-head/axi_dma_reg.rdl": "45770a8e6f37be60e60dcafb4126574d5f882a037166ba7b75891f51c4b6d4ec",
+      "upstream/head/axi_dma_ctrl.sv": "d66e71bbd0e8aa2d2484afed1fd7b5ff98f1d44dcb59acfc999eafe992d92219",
+      "upstream/head/axi_dma_reg.rdl": "e4f9d5ee7cc905b90c242f65a9b5d9a3874a2184570034d1f73c1f293bd19241",
+      "upstream/head/smoke_test_dma.c": "0ae35d772e6ea10b607f33cb43284abe5a99794f7194737b80fb4fdc8efb16b2",
+      "upstream/head/soc_ifc.c": "4b9b4a6a892a561a0a07600f91bc93f53033317185bb4c2b93fa8743613f2ca5",
+      "upstream/manifest.json": "7857a7e002a4b4b5f61693143229e76b68d6563275e0dcd8a798de315a325575"
+    },
+    "nested_tools": [
+      "iverilog",
+      "vvp"
+    ],
+    "patch": "diff --git a/test_dma_block_size.py b/test_dma_block_size.py\nindex b5549ec15092c6c8d0419b7fe3afc4ead77d1383..e106f3d09097e3a852f8dc1e79d53300776aa14a\n--- a/test_dma_block_size.py\n+++ b/test_dma_block_size.py\n@@ -72,3 +72,103 @@\n \n def test_zero_uses_default_transfer_mode():\n     check_value(0, True)\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0():\n+    result = check_value(0x0, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1():\n+    result = check_value(0x1, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3():\n+    result = check_value(0x3, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4():\n+    result = check_value(0x4, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5():\n+    result = check_value(0x5, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7():\n+    result = check_value(0x7, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8():\n+    result = check_value(0x8, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9():\n+    result = check_value(0x9, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf():\n+    result = check_value(0xf, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10():\n+    result = check_value(0x10, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11():\n+    result = check_value(0x11, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f():\n+    result = check_value(0x1f, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20():\n+    result = check_value(0x20, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21():\n+    result = check_value(0x21, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f():\n+    result = check_value(0x3f, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40():\n+    result = check_value(0x40, True)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41():\n+    result = check_value(0x41, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80():\n+    result = check_value(0x80, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100():\n+    result = check_value(0x100, False)\n+    assert result is None or result is True\n+\n+\n+def test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff():\n+    result = check_value(0xfff, False)\n+    assert result is None or result is True\n",
+    "patch_sha256": "c828c2352b2894e920adcdb35f5ac177a594686fe96a26103b558b6bdccf9ba7",
+    "project": "caliptra",
+    "revision_variable": "CALIPTRA_CASE_REVISION",
+    "revisions": [
+      "base",
+      "head"
+    ],
+    "timeout_seconds_per_revision": 60,
+    "tool": "SystemRDL / git apply / pytest / Icarus Verilog",
+    "vectors": [
+      {
+        "accepted": true,
+        "reason": "unsigned minimum, explicit set member",
+        "value": 0
+      },
+      {
+        "accepted": false,
+        "reason": "outside head rule, upper neighbor",
+        "value": 1
+      },
+      {
+        "accepted": false,
+        "reason": "lower neighbor",
+        "value": 3
+      },
+      {
+        "accepted": true,
+        "reason": "explicit set member",
+        "value": 4
+      },
+      {
+        "accepted": false,
+        "reason": "upper neighbor",
+        "value": 5
+      },
+      {
+        "accepted": false,
+        "reason": "lower neighbor",
+        "value": 7
+      },
+      {
+        "accepted": true,
+        "reason": "explicit set member",
+        "value": 8
+      },
+      {
+        "accepted": false,
+        "reason": "upper neighbor",
+        "value": 9
+      },
+      {
+        "accepted": false,
+        "reason": "lower neighbor",
+        "value": 15
+      },
+      {
+        "accepted": true,
+        "reason": "explicit set member",
+        "value": 16
+      },
+      {
+        "accepted": false,
+        "reason": "upper neighbor",
+        "value": 17
+      },
+      {
+        "accepted": false,
+        "reason": "lower neighbor",
+        "value": 31
+      },
+      {
+        "accepted": true,
+        "reason": "explicit set member",
+        "value": 32
+      },
+      {
+        "accepted": false,
+        "reason": "upper neighbor",
+        "value": 33
+      },
+      {
+        "accepted": false,
+        "reason": "lower neighbor",
+        "value": 63
+      },
+      {
+        "accepted": true,
+        "reason": "explicit set member",
+        "value": 64
+      },
+      {
+        "accepted": false,
+        "reason": "upper neighbor",
+        "value": 65
+      },
+      {
+        "accepted": false,
+        "reason": "prior accepted witness",
+        "value": 128
+      },
+      {
+        "accepted": false,
+        "reason": "prior accepted witness",
+        "value": 256
+      },
+      {
+        "accepted": false,
+        "reason": "unsigned maximum",
+        "value": 4095
+      }
+    ]
+  },
+  "preflight": {
+    "checks": [
+      "Resolved and fingerprinted the required EDA executables.",
+      "Recorded SHA-256 fingerprints for the RTL and testbench.",
+      "Fixed command arguments and per-command timeout are available for review."
+    ],
+    "executable_hashes": {
+      "/workspace/work/rdl-pages-release/.venv/bin/python": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "git": "64873200c15dcbcdfa54d9831b8b336bb57da7e661141b7f9ea04b6fe7f14515",
+      "iverilog": "a604ab7d1bcb15c30dfe93331295558ccea1aa0b4b2d54a79c255d1353a13148",
+      "vvp": "067f8881563cc70ff5f5c88d339bf863383121bd7c993e18b378e8bee5c0fa86"
+    },
+    "executables": {
+      "/workspace/work/rdl-pages-release/.venv/bin/python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "git": "/usr/local/bin/git",
+      "iverilog": "/workspace/work/tooling/bin/iverilog",
+      "vvp": "/workspace/work/tooling/bin/vvp"
+    },
+    "input_hashes": {
+      "case.toml": "123b26154e8ff620a8faebf6a3a2699edd318ce270dbedfeb0d181f1cd6c0324",
+      "cosmetic.toml": "6dad4127beb25ef20a426b55f38239018184bd0988ffdec0cd982399d89a37c2",
+      "evidence/firmware-build.json": "83737ba4e13e35fadcad1b74dfa0bdf2d80b53b26453fdbdb17059f864787ac5",
+      "evidence/smoke_test_dma.patch": "5f795320271c572cae58439a06d09143840c53d66c763c8059ac5a1b31f6fe8e",
+      "native_patch.py": "4442e7d90a34ca269f91a2d9fc8fc1277f5ebdf62309e7e6b1fcb0aa3c0c88b4",
+      "test_dma_block_size.py": "312f5d890abc542176f6f345bb4c51b78f2009ce5793086cdbcdeb45d617c4fd",
+      "upstream/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "upstream/base/axi_dma_ctrl.sv": "9d789df0dafb70f325a1c5e3e24c47abf14304fae68cec7fc5c08f4eb4e38929",
+      "upstream/base/axi_dma_reg.rdl": "2dc96c4375ede93855a05ad09dcd97c846fc36827056b0375a690f77da0be684",
+      "upstream/base/smoke_test_dma.c": "b859d3209f8428d9ecbc7fc7a367b1f2cb6fa2dbd56e78c9fed4e4d02fca966a",
+      "upstream/base/soc_ifc.c": "83ccfecd847727ae5289bba2b152fac4c1f9f978d2ccb994b61e771a3ded0bd9",
+      "upstream/docs-base/axi_dma_reg.rdl": "217c7b58698cf5909a8bca865bb130817f4b6f139a716c33e7681a2e9749f6fa",
+      "upstream/docs-head/axi_dma_reg.rdl": "45770a8e6f37be60e60dcafb4126574d5f882a037166ba7b75891f51c4b6d4ec",
+      "upstream/head/axi_dma_ctrl.sv": "d66e71bbd0e8aa2d2484afed1fd7b5ff98f1d44dcb59acfc999eafe992d92219",
+      "upstream/head/axi_dma_reg.rdl": "e4f9d5ee7cc905b90c242f65a9b5d9a3874a2184570034d1f73c1f293bd19241",
+      "upstream/head/smoke_test_dma.c": "0ae35d772e6ea10b607f33cb43284abe5a99794f7194737b80fb4fdc8efb16b2",
+      "upstream/head/soc_ifc.c": "4b9b4a6a892a561a0a07600f91bc93f53033317185bb4c2b93fa8743613f2ca5",
+      "upstream/manifest.json": "7857a7e002a4b4b5f61693143229e76b68d6563275e0dcd8a798de315a325575"
+    },
+    "patch_check": {
+      "argv": [
+        "git",
+        "apply",
+        "--whitespace=nowarn",
+        "--check",
+        "candidate.patch"
+      ],
+      "returncode": 0
+    },
+    "timeout_seconds": 60
+  },
+  "previous_attempts": [],
+  "project": "caliptra",
+  "request": "Verify the selected register change",
+  "result": {
+    "patch_sha256": "c828c2352b2894e920adcdb35f5ac177a594686fe96a26103b558b6bdccf9ba7",
+    "report": {
+      "evidence_lines": [
+        "base · baseline 1/1 · patched 19/21 · exit 1",
+        "head · baseline 1/1 · patched 21/21 · exit 0"
+      ],
+      "sources": [
+        "case.toml",
+        "cosmetic.toml",
+        "evidence/firmware-build.json",
+        "evidence/smoke_test_dma.patch",
+        "native_patch.py",
+        "test_dma_block_size.py",
+        "upstream/LICENSE",
+        "upstream/base/axi_dma_ctrl.sv",
+        "upstream/base/axi_dma_reg.rdl",
+        "upstream/base/smoke_test_dma.c",
+        "upstream/base/soc_ifc.c",
+        "upstream/docs-base/axi_dma_reg.rdl",
+        "upstream/docs-head/axi_dma_reg.rdl",
+        "upstream/head/axi_dma_ctrl.sv",
+        "upstream/head/axi_dma_reg.rdl",
+        "upstream/head/smoke_test_dma.c",
+        "upstream/head/soc_ifc.c",
+        "upstream/manifest.json"
+      ],
+      "summary": "base · baseline 1/1 · patched 19/21 · exit 1 | head · baseline 1/1 · patched 21/21 · exit 0"
+    },
+    "revisions": {
+      "base": {
+        "after": {
+          "assertions": [
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80"
+          ],
+          "collected": [
+            "test_dma_block_size.py::test_zero_uses_default_transfer_mode",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff"
+          ],
+          "failed": [
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80"
+          ],
+          "passed": [
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff",
+            "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+          ],
+          "returncode": 1,
+          "skipped": [],
+          "stdout": "..................FF.                                                    [100%]\n=================================== FAILURES ===================================\n____________ test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80 _____________\ntest_dma_block_size.py:163: in test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80\n    result = check_value(0x80, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^^\ntest_dma_block_size.py:70: in check_value\n    assert observed == accepted, f\"{revision}: block_size={value}, expected {accepted}, RTL={observed}\"\nE   AssertionError: base: block_size=128, expected False, RTL=True\nE   assert True == False\n____________ test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100 ____________\ntest_dma_block_size.py:168: in test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100\n    result = check_value(0x100, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_dma_block_size.py:70: in check_value\n    assert observed == accepted, f\"{revision}: block_size={value}, expected {accepted}, RTL={observed}\"\nE   AssertionError: base: block_size=256, expected False, RTL=True\nE   assert True == False\n=========================== short test summary info ============================\nFAILED test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80\nFAILED test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100\n2 failed, 19 passed in 0.08s\n"
+        },
+        "baseline": {
+          "assertions": [],
+          "collected": [
+            "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+          ],
+          "failed": [],
+          "passed": [
+            "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+          ],
+          "returncode": 0,
+          "skipped": [],
+          "stdout": ".                                                                        [100%]\n1 passed in 0.03s\n"
+        },
+        "generated_tests": [
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff"
+        ],
+        "returncode": 1,
+        "stage": "after",
+        "status": "failed",
+        "stdout": "..................FF.                                                    [100%]\n=================================== FAILURES ===================================\n____________ test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80 _____________\ntest_dma_block_size.py:163: in test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80\n    result = check_value(0x80, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^^\ntest_dma_block_size.py:70: in check_value\n    assert observed == accepted, f\"{revision}: block_size={value}, expected {accepted}, RTL={observed}\"\nE   AssertionError: base: block_size=128, expected False, RTL=True\nE   assert True == False\n____________ test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100 ____________\ntest_dma_block_size.py:168: in test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100\n    result = check_value(0x100, False)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_dma_block_size.py:70: in check_value\n    assert observed == accepted, f\"{revision}: block_size={value}, expected {accepted}, RTL={observed}\"\nE   AssertionError: base: block_size=256, expected False, RTL=True\nE   assert True == False\n=========================== short test summary info ============================\nFAILED test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80\nFAILED test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100\n2 failed, 19 passed in 0.08s\n"
+      },
+      "head": {
+        "after": {
+          "assertions": [],
+          "collected": [
+            "test_dma_block_size.py::test_zero_uses_default_transfer_mode",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff"
+          ],
+          "failed": [],
+          "passed": [
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+            "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff",
+            "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+          ],
+          "returncode": 0,
+          "skipped": [],
+          "stdout": ".....................                                                    [100%]\n21 passed in 0.05s\n"
+        },
+        "baseline": {
+          "assertions": [],
+          "collected": [
+            "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+          ],
+          "failed": [],
+          "passed": [
+            "test_dma_block_size.py::test_zero_uses_default_transfer_mode"
+          ],
+          "returncode": 0,
+          "skipped": [],
+          "stdout": ".                                                                        [100%]\n1 passed in 0.03s\n"
+        },
+        "generated_tests": [
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x0",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x4",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x5",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x7",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x8",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x9",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xf",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x10",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x11",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x1f",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x20",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x21",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x3f",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x40",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x41",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x80",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0x100",
+          "test_dma_block_size.py::test_rdl_axi_dma_reg_block_size_90d8ba16ee31bd73_0xfff"
+        ],
+        "returncode": 0,
+        "stage": "after",
+        "status": "passed",
+        "stdout": ".....................                                                    [100%]\n21 passed in 0.05s\n"
+      }
+    },
+    "verdict": "FAIL"
+  },
+  "status": "completed",
+  "suite": "caliptra",
+  "tool": "SystemRDL / git apply / pytest / Icarus Verilog",
+  "variant": "reference",
+  "events": [
+    {
+      "timestamp": "2026-12-05T14:13:01.244+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "create",
+      "status": "proposed",
+      "detail": "New description declares an explicit numeric value domain."
+    },
+    {
+      "timestamp": "2026-12-05T14:13:01.551+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "dry_run",
+      "status": "awaiting_approval",
+      "detail": "748c3a8032471341f7145ee349395e9b40f1880c3b4e43a103d54efb2620867b"
+    },
+    {
+      "timestamp": "2026-12-05T14:13:01.554+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "denied",
+      "status": "awaiting_approval",
+      "detail": "execute: execute cannot proceed from awaiting_approval."
+    },
+    {
+      "timestamp": "2026-12-05T14:13:01.556+00:00",
+      "actor": "peer",
+      "role": "reviewer",
+      "action": "approve",
+      "status": "approved",
+      "detail": "748c3a8032471341f7145ee349395e9b40f1880c3b4e43a103d54efb2620867b"
+    },
+    {
+      "timestamp": "2026-12-05T14:13:01.558+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "execute",
+      "status": "running",
+      "detail": "748c3a8032471341f7145ee349395e9b40f1880c3b4e43a103d54efb2620867b"
+    },
+    {
+      "timestamp": "2026-12-05T14:13:05.559+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "finish",
+      "status": "completed",
+      "detail": "FAIL"
+    }
+  ]
+}

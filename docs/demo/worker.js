@@ -3,7 +3,10 @@ async function boot() {
   importScripts("./runtime/pyodide.js");
   py = await loadPyodide({ indexURL: "./runtime/" });
   py.FS.mkdir("/demo");
+  py.FS.mkdir("/demo/corpus");
   const files = [
+    "policy.py","fifo.py","fifo.json","session.py","retrieval.py",
+    "corpus/boundary.md","corpus/ordering.md","corpus/reset.md",
     "head.rdl",
     "base.rdl",
     "circuits.json",
@@ -26,7 +29,7 @@ async function boot() {
     }),
   );
   py.runPython(
-    "import sys,json\nsys.path.insert(0,'/demo')\nimport review,adapter\nfrom pathlib import Path",
+    "import sys,json\nsys.path.insert(0,'/demo')\nimport review,adapter,session\nw=session.Session()\nfrom pathlib import Path",
   );
 }
 function evaluate(code) {
@@ -38,7 +41,32 @@ self.onmessage = async ({ data: { id, action, args } }) => {
     py.globals.set("request_json", JSON.stringify(args));
     py.runPython("args=json.loads(request_json)");
     let result;
-    if (action === "open") {
+    if (action === "new_case") {
+      py.runPython("w.events.clear(); w.run={}; w.manifest=None");
+      result = true;
+    } else if (action === "native_error") {
+      py.runPython('w.finish("Native adapter error")');
+      result = evaluate("w.run");
+    } else if (action === "audit") {
+      result = evaluate("w.events");
+    } else if (action === "gate") {
+      if (args.action === "dry_run") {
+        py.runPython(`if "suite" not in w.manifest and w.run["status"]=="proposed":
+    import ast,patching
+    original=pack["consumer_source"]
+    _,ids=patching._inspect(view["file"],original,ast.parse(original),view["patch"])
+    if not ids or review.digest(view["patch"])!=view["sha"]:
+        raise ValueError("Patch preimage or test IDs differ")
+    w.manifest["dry_run_checks"]={"patch_applicable":True,"test_ids":ids}
+elif w.run["status"]=="proposed":
+    if not all(len(step)==4 for step in w.manifest["steps"]):
+        raise ValueError("Invalid FIFO stimulus")
+    w.manifest["dry_run_checks"]={"clock_steps":len(w.manifest["steps"])}`);
+      }
+      result = evaluate('w.gate(args["action"],args["actor"],args.get("digest"))');
+    } else if (action === "fifo_plan") {
+      result = evaluate('w.fifo_plan(args["request"],args["variant"])');
+    } else if (action === "open") {
       py.runPython(`kind=args["kind"]
 contents=Path("/demo/"+kind+".review.json").read_text() if kind in ("caliptra","counter","pll") else args["text"]
 pack=review.load_case(contents)
@@ -50,10 +78,19 @@ builtin=kind=="caliptra"`);
       py.runPython(
         'view=result=None\nview=review.inspect(pack,args["contract"],args["extra"],builtin)',
       );
-      result = evaluate("view");
+      py.runPython(`manifest={"inputs":view["inputs"],"asset":session.sha(adapter.NETS) if builtin else pack.get("measurement_sha256"),"tool":view["mode"],"patch":view.get("sha"),"extra":args["extra"],"target":view["file"]}
+state=w.plan(manifest,bool(view.get("patch")))`);
+      result = evaluate('dict(view,state=state)');
     } else if (action === "verify") {
-      py.runPython("result=review.evaluate(pack,view)");
-      result = evaluate("result");
+      py.runPython('w.gate("execute",args["actor"],args["digest"])');
+      try {
+        py.runPython('result=w.fifo_result() if "suite" in w.manifest else review.evaluate(pack,view)');
+        py.runPython('w.finish()');
+      } catch (error) {
+        py.runPython('w.finish("Evaluation failed")');
+        throw error;
+      }
+      result = evaluate("dict(result,state=w.run)");
     } else if (action === "hold") {
       result = evaluate('review.hold_record(view,args["note"],args["events"])');
     } else if (action === "export") {

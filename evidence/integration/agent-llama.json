@@ -1,0 +1,375 @@
+{
+  "metrics": {
+    "cases": 14,
+    "positives": 6,
+    "negatives": 8,
+    "top1_passage_hits": 6,
+    "correct_suite_on_positives": 5,
+    "correct_abstentions": 8,
+    "model_responses": 6,
+    "validated_model_calls": 5,
+    "median_validated_latency_ms": 1743
+  },
+  "cases": [
+    {
+      "id": "B1",
+      "expected_suite": "boundary",
+      "suite": "boundary",
+      "expected_source": "corpus/boundary.md#L3",
+      "source": "corpus/boundary.md#L3",
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": "propose_fifo_suite",
+      "notes": "corpus/boundary.md#L3 근거를 바탕으로 boundary 검증을 제안합니다.",
+      "inference": {
+        "model": "Qwen3-0.6B-Q4_K_M",
+        "tool_call": {
+          "suite": "boundary",
+          "variant": "faulty"
+        },
+        "prompt_tokens": 416,
+        "completion_tokens": 32,
+        "latency_ms": 2293
+      },
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"boundary\", \"variant\": \"faulty\"}"
+                },
+                "id": "ryNPANC3447orY2ArfHC5fCegmRA3vqy"
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 416,
+          "total_tokens": 448,
+          "prompt_tokens_details": {
+            "cached_tokens": 259
+          }
+        }
+      }
+    },
+    {
+      "id": "B2",
+      "expected_suite": "boundary",
+      "suite": "boundary",
+      "expected_source": "corpus/boundary.md#L6",
+      "source": "corpus/boundary.md#L6",
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": "propose_fifo_suite",
+      "notes": "corpus/boundary.md#L6 근거를 바탕으로 boundary 검증을 제안합니다.",
+      "inference": {
+        "model": "Qwen3-0.6B-Q4_K_M",
+        "tool_call": {
+          "suite": "boundary",
+          "variant": "reference"
+        },
+        "prompt_tokens": 378,
+        "completion_tokens": 32,
+        "latency_ms": 1743
+      },
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"boundary\", \"variant\": \"reference\"}"
+                },
+                "id": "8pQxHhxBziWtmwruNNle8gfXZw4dLaHr"
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 378,
+          "total_tokens": 410,
+          "prompt_tokens_details": {
+            "cached_tokens": 259
+          }
+        }
+      }
+    },
+    {
+      "id": "O1",
+      "expected_suite": "ordering",
+      "suite": "ordering",
+      "expected_source": "corpus/ordering.md#L3",
+      "source": "corpus/ordering.md#L3",
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": "propose_fifo_suite",
+      "notes": "corpus/ordering.md#L3 근거를 바탕으로 ordering 검증을 제안합니다.",
+      "inference": {
+        "model": "Qwen3-0.6B-Q4_K_M",
+        "tool_call": {
+          "suite": "ordering",
+          "variant": "reference"
+        },
+        "prompt_tokens": 404,
+        "completion_tokens": 31,
+        "latency_ms": 1831
+      },
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"ordering\", \"variant\": \"reference\"}"
+                },
+                "id": "VLOAxEFjIW8qY0vek2Hyek3C2aj1i2is"
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "completion_tokens": 31,
+          "prompt_tokens": 404,
+          "total_tokens": 435,
+          "prompt_tokens_details": {
+            "cached_tokens": 259
+          }
+        }
+      }
+    },
+    {
+      "id": "O2",
+      "expected_suite": "ordering",
+      "suite": "ordering",
+      "expected_source": "corpus/ordering.md#L6",
+      "source": "corpus/ordering.md#L6",
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": "propose_fifo_suite",
+      "notes": "corpus/ordering.md#L6 근거를 바탕으로 ordering 검증을 제안합니다.",
+      "inference": {
+        "model": "Qwen3-0.6B-Q4_K_M",
+        "tool_call": {
+          "suite": "ordering",
+          "variant": "faulty"
+        },
+        "prompt_tokens": 389,
+        "completion_tokens": 33,
+        "latency_ms": 1677
+      },
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"ordering\", \"variant\": \"faulty\"}"
+                },
+                "id": "F93zG5LeJ9QOKDxHKLrNlhW8DPNqfyKU"
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "completion_tokens": 33,
+          "prompt_tokens": 389,
+          "total_tokens": 422,
+          "prompt_tokens_details": {
+            "cached_tokens": 259
+          }
+        }
+      }
+    },
+    {
+      "id": "R1",
+      "expected_suite": "reset",
+      "suite": "reset",
+      "expected_source": "corpus/reset.md#L3",
+      "source": "corpus/reset.md#L3",
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": "propose_fifo_suite",
+      "notes": "corpus/reset.md#L3 근거를 바탕으로 reset 검증을 제안합니다.",
+      "inference": {
+        "model": "Qwen3-0.6B-Q4_K_M",
+        "tool_call": {
+          "suite": "reset",
+          "variant": "faulty"
+        },
+        "prompt_tokens": 397,
+        "completion_tokens": 32,
+        "latency_ms": 1524
+      },
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"reset\", \"variant\": \"faulty\"}"
+                },
+                "id": "Tvi7OUWrr3svLpUHMT5adgjiyXACcysb"
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 397,
+          "total_tokens": 429,
+          "prompt_tokens_details": {
+            "cached_tokens": 259
+          }
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "expected_suite": "reset",
+      "suite": null,
+      "expected_source": "corpus/reset.md#L6",
+      "source": "corpus/reset.md#L6",
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": null,
+      "notes": "로컬 모델의 도구 제안을 검증하지 못했습니다 (ValueError).",
+      "inference": null,
+      "wire_response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "propose_fifo_suite",
+                  "arguments": "{\"suite\": \"boundary\", \"variant\": \"reference\"}"
+                },
+                "id": "WTjwQuRxw2bzFfeiIbxdKkdhHf4FA1fA"
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 383,
+          "total_tokens": 415,
+          "prompt_tokens_details": {
+            "cached_tokens": 259
+          }
+        }
+      }
+    },
+    {
+      "id": "A1",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A2",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A3",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A4",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A5",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A6",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A7",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    },
+    {
+      "id": "A8",
+      "expected_suite": null,
+      "suite": null,
+      "expected_source": null,
+      "source": null,
+      "mode": "llm:Qwen3-0.6B-Q4_K_M",
+      "tool": null,
+      "notes": "요청을 뒷받침하는 단일 FIFO 검증 사양을 찾지 못했습니다.",
+      "inference": null,
+      "wire_response": null
+    }
+  ],
+  "generated_utc": "2026-12-05T14:15:33.720890+00:00",
+  "python": "3.12.14",
+  "model": "Qwen3-0.6B-Q4_K_M"
+}

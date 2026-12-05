@@ -1,0 +1,225 @@
+{
+  "approved_by": "peer",
+  "attempt": 1,
+  "citations": [
+    {
+      "kind": "spec",
+      "score": 5.915358,
+      "sha256": "4f51c80b3cc35803f94fca167ee5434975e29039b16b17f23a523ee68f06b543",
+      "source": "corpus/boundary.md#L3",
+      "suite": "boundary",
+      "text": "At full occupancy, a simultaneous pop and push returns the oldest byte and accepts the new byte. The occupancy stays at four. A push alone at full occupancy is rejected.\n네 칸이 가득 찬 상태에서 동시에 읽고 쓰면 가장 오래된 바이트가 나오고 새 바이트가 들어가며 점유 수는 4를 유지한다. 가득 찼을 때 쓰기만 요청하면 거부한다."
+    }
+  ],
+  "created_at": "2026-12-05T14:13:17.968+00:00",
+  "created_by": "design",
+  "digest": "25743a7f50b8d9b1ba128e7b9cdccca79b4a7cda08d93c1ca021c66df2717576",
+  "dry_run_by": "design",
+  "extra": [],
+  "id": "813a96e5f2a440d0960aa77e321411b1",
+  "inference": {
+    "completion_tokens": 33,
+    "latency_ms": 2790,
+    "model": "Qwen3-0.6B-Q4_K_M",
+    "prompt_tokens": 402,
+    "tool_call": {
+      "suite": "boundary",
+      "variant": "faulty"
+    }
+  },
+  "model_mode": "llm:Qwen3-0.6B-Q4_K_M",
+  "notes": "corpus/boundary.md#L3 근거를 바탕으로 boundary 검증을 제안합니다.",
+  "parent": null,
+  "plan": {
+    "commands": [
+      [
+        "iverilog",
+        "-g2012",
+        "-Wall",
+        "-s",
+        "tb_fifo",
+        "-DFAULT_FULL_SWAP",
+        "-o",
+        "sim.vvp",
+        "rtl/sync_fifo.sv",
+        "rtl/tb_fifo.sv"
+      ],
+      [
+        "vvp",
+        "sim.vvp",
+        "+suite=boundary"
+      ]
+    ],
+    "expected": "Check empty/full operations and preserve occupancy on a full simultaneous pop/push.",
+    "expected_checks": 13,
+    "input_hashes": {
+      "rtl/sync_fifo.sv": "0c41fd86c7053794877cf708754ded53f2784611613e5628bfe4045c33da16bd",
+      "rtl/tb_fifo.sv": "d4a60d1285230ae2bb2f45f1a90bd5970a7359d79761398ea9790e124a148432"
+    },
+    "suite": "boundary",
+    "tool": "Icarus Verilog (iverilog + vvp)",
+    "variant": "faulty"
+  },
+  "preflight": {
+    "checks": [
+      "Resolved and fingerprinted the required EDA executables.",
+      "Recorded SHA-256 fingerprints for the RTL and testbench.",
+      "Fixed command arguments and per-command timeout are available for review."
+    ],
+    "executable_hashes": {
+      "iverilog": "a604ab7d1bcb15c30dfe93331295558ccea1aa0b4b2d54a79c255d1353a13148",
+      "vvp": "067f8881563cc70ff5f5c88d339bf863383121bd7c993e18b378e8bee5c0fa86"
+    },
+    "executables": {
+      "iverilog": "/workspace/work/tooling/bin/iverilog",
+      "vvp": "/workspace/work/tooling/bin/vvp"
+    },
+    "input_hashes": {
+      "rtl/sync_fifo.sv": "0c41fd86c7053794877cf708754ded53f2784611613e5628bfe4045c33da16bd",
+      "rtl/tb_fifo.sv": "d4a60d1285230ae2bb2f45f1a90bd5970a7359d79761398ea9790e124a148432"
+    },
+    "patch_check": null,
+    "timeout_seconds": 20
+  },
+  "previous_attempts": [],
+  "project": "fifo",
+  "request": "Check simultaneous push/pop at full FIFO occupancy",
+  "result": {
+    "commands": [
+      [
+        "iverilog",
+        "-g2012",
+        "-Wall",
+        "-s",
+        "tb_fifo",
+        "-DFAULT_FULL_SWAP",
+        "-o",
+        "sim.vvp",
+        "rtl/sync_fifo.sv",
+        "rtl/tb_fifo.sv"
+      ],
+      [
+        "vvp",
+        "sim.vvp",
+        "+suite=boundary"
+      ]
+    ],
+    "evidence": {
+      "checks": 13,
+      "errors": 6,
+      "input_hashes": {
+        "rtl/sync_fifo.sv": "0c41fd86c7053794877cf708754ded53f2784611613e5628bfe4045c33da16bd",
+        "rtl/tb_fifo.sv": "d4a60d1285230ae2bb2f45f1a90bd5970a7359d79761398ea9790e124a148432"
+      },
+      "mismatches": [
+        "MISMATCH step=8 rst=0 push=1 pop=1 expected_count=4 actual_count=3 expected_full=1 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=11 actual_dout=11",
+        "MISMATCH step=9 rst=0 push=0 pop=1 expected_count=3 actual_count=2 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=22 actual_dout=22",
+        "MISMATCH step=10 rst=0 push=0 pop=1 expected_count=2 actual_count=1 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=33 actual_dout=33",
+        "MISMATCH step=11 rst=0 push=0 pop=1 expected_count=1 actual_count=0 expected_full=0 actual_full=0 expected_empty=0 actual_empty=1 expected_dout=44 actual_dout=44",
+        "MISMATCH step=12 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44",
+        "MISMATCH step=13 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44"
+      ],
+      "stages": [
+        {
+          "argv": [
+            "iverilog",
+            "-g2012",
+            "-Wall",
+            "-s",
+            "tb_fifo",
+            "-DFAULT_FULL_SWAP",
+            "-o",
+            "sim.vvp",
+            "rtl/sync_fifo.sv",
+            "rtl/tb_fifo.sv"
+          ],
+          "returncode": 0,
+          "stdout": ""
+        },
+        {
+          "argv": [
+            "vvp",
+            "sim.vvp",
+            "+suite=boundary"
+          ],
+          "returncode": 0,
+          "stdout": "MISMATCH step=8 rst=0 push=1 pop=1 expected_count=4 actual_count=3 expected_full=1 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=11 actual_dout=11\nMISMATCH step=9 rst=0 push=0 pop=1 expected_count=3 actual_count=2 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=22 actual_dout=22\nMISMATCH step=10 rst=0 push=0 pop=1 expected_count=2 actual_count=1 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=33 actual_dout=33\nMISMATCH step=11 rst=0 push=0 pop=1 expected_count=1 actual_count=0 expected_full=0 actual_full=0 expected_empty=0 actual_empty=1 expected_dout=44 actual_dout=44\nMISMATCH step=12 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44\nMISMATCH step=13 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44\nRESULT suite=boundary checks=13 errors=6\nrtl/tb_fifo.sv:82: $finish called at 136000 (1ps)\n"
+        }
+      ]
+    },
+    "report": {
+      "evidence_lines": [
+        "MISMATCH step=8 rst=0 push=1 pop=1 expected_count=4 actual_count=3 expected_full=1 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=11 actual_dout=11",
+        "MISMATCH step=9 rst=0 push=0 pop=1 expected_count=3 actual_count=2 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=22 actual_dout=22",
+        "MISMATCH step=10 rst=0 push=0 pop=1 expected_count=2 actual_count=1 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=33 actual_dout=33",
+        "MISMATCH step=11 rst=0 push=0 pop=1 expected_count=1 actual_count=0 expected_full=0 actual_full=0 expected_empty=0 actual_empty=1 expected_dout=44 actual_dout=44",
+        "MISMATCH step=12 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44",
+        "MISMATCH step=13 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44",
+        "RESULT suite=boundary checks=13 errors=6"
+      ],
+      "sources": [
+        "corpus/boundary.md#L3"
+      ],
+      "summary": "검사한 13개 단계 중 6개에서 기대값과 관측값이 달랐습니다. 첫 차이는 아래 MISMATCH 행에 기록되어 있습니다."
+    },
+    "stdout": "MISMATCH step=8 rst=0 push=1 pop=1 expected_count=4 actual_count=3 expected_full=1 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=11 actual_dout=11\nMISMATCH step=9 rst=0 push=0 pop=1 expected_count=3 actual_count=2 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=22 actual_dout=22\nMISMATCH step=10 rst=0 push=0 pop=1 expected_count=2 actual_count=1 expected_full=0 actual_full=0 expected_empty=0 actual_empty=0 expected_dout=33 actual_dout=33\nMISMATCH step=11 rst=0 push=0 pop=1 expected_count=1 actual_count=0 expected_full=0 actual_full=0 expected_empty=0 actual_empty=1 expected_dout=44 actual_dout=44\nMISMATCH step=12 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44\nMISMATCH step=13 rst=0 push=0 pop=1 expected_count=0 actual_count=0 expected_full=0 actual_full=0 expected_empty=1 actual_empty=1 expected_dout=55 actual_dout=44\nRESULT suite=boundary checks=13 errors=6\nrtl/tb_fifo.sv:82: $finish called at 136000 (1ps)\n",
+    "suite": "boundary",
+    "tool": "Icarus Verilog (iverilog + vvp)",
+    "variant": "faulty",
+    "verdict": "FAIL"
+  },
+  "status": "completed",
+  "suite": "boundary",
+  "tool": "propose_fifo_suite",
+  "variant": "faulty",
+  "events": [
+    {
+      "timestamp": "2026-12-05T14:13:20.765+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "create",
+      "status": "proposed",
+      "detail": "corpus/boundary.md#L3 근거를 바탕으로 boundary 검증을 제안합니다."
+    },
+    {
+      "timestamp": "2026-12-05T14:13:20.768+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "dry_run",
+      "status": "awaiting_approval",
+      "detail": "25743a7f50b8d9b1ba128e7b9cdccca79b4a7cda08d93c1ca021c66df2717576"
+    },
+    {
+      "timestamp": "2026-12-05T14:13:20.770+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "denied",
+      "status": "awaiting_approval",
+      "detail": "execute: execute cannot proceed from awaiting_approval."
+    },
+    {
+      "timestamp": "2026-12-05T14:13:20.772+00:00",
+      "actor": "peer",
+      "role": "reviewer",
+      "action": "approve",
+      "status": "approved",
+      "detail": "25743a7f50b8d9b1ba128e7b9cdccca79b4a7cda08d93c1ca021c66df2717576"
+    },
+    {
+      "timestamp": "2026-12-05T14:13:20.774+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "execute",
+      "status": "running",
+      "detail": "25743a7f50b8d9b1ba128e7b9cdccca79b4a7cda08d93c1ca021c66df2717576"
+    },
+    {
+      "timestamp": "2026-12-05T14:13:20.794+00:00",
+      "actor": "design",
+      "role": "engineer",
+      "action": "finish",
+      "status": "completed",
+      "detail": "FAIL"
+    }
+  ]
+}

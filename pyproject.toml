@@ -6,11 +6,17 @@ build-backend = "setuptools.build_meta"
 name = "rdl-testbridge"
 version = "0.1.0"
 description = "Trace register specification changes to executable regression tests"
-requires-python = ">=3.11"
-dependencies = ["systemrdl-compiler>=1.31,<2", "pytest>=8,<10"]
+requires-python = ">=3.11,<3.15"
+dependencies = ["systemrdl-compiler>=1.31,<2", "pytest>=8,<10", "fastapi>=0.119,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1", "mcp>=1.20,<2", "langgraph>=1,<2"]
 
 [project.scripts]
 rdl-testbridge = "rdl_testbridge.cli:main"
+
+rdl-team = "rdl_testbridge.team.api:main"
+rdl-mcp = "rdl_testbridge.team.mcp_server:entry"
+
+[tool.setuptools.package-data]
+"rdl_testbridge.team" = ["rtl/*.sv", "corpus/*.md"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

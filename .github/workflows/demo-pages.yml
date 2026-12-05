@@ -6,6 +6,8 @@ on:
       - 'docs/demo/**'
       - 'scripts/browser_demo/**'
       - 'src/rdl_testbridge/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
       - 'examples/caliptra/**'
       - 'examples/review-counter/**'
       - 'examples/review-pll/**'
@@ -36,6 +38,15 @@ jobs:
           python -m pip install .
           python scripts/browser_demo/build.py
           python3 scripts/browser_demo/check.py
+      - name: Exercise approval, rejection, deployment navigation and both RTL runners
+        run: |
+          source "$RUNNER_TEMP/review-env/bin/activate"
+          python -m pip install playwright
+          python -m playwright install chromium
+          python -m http.server 8910 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python scripts/browser_demo/smoke.py http://127.0.0.1:8910/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

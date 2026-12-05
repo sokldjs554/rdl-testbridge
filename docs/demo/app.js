@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const worker = new Worker("./worker.js");
 const requests = new Map();
+let stage = null, auditRows = [], fifoManifest = null;
 let reference = null,
   localToken = null,
   nativeRuns = null;
@@ -94,6 +95,7 @@ for (const id of ["back", "help-back"])
 let guideContent;
 document.querySelectorAll('a[href="./guide.html"]').forEach((link) => {
   link.addEventListener("click", async (event) => {
+    if (new URLSearchParams(location.search).get("team") === "1") return;
     if (
       event.button ||
       event.metaKey ||
@@ -125,6 +127,73 @@ document.querySelectorAll('a[href="./guide.html"]').forEach((link) => {
     }
   });
 });
+const labels = {proposed:"계획 준비 · 대상과 근거를 확인하세요", awaiting_approval:"Dry-run 완료 · 검토자 확인 대기",
+  approved:"승인 완료 · 설계자가 실행할 수 있습니다", running:"검증 실행 중", completed:"검증 완료",
+  held:"실행 보류 · 판단 근거가 더 필요합니다", rejected:"실행 반려 · 새 검토에서 다시 시작하세요",error:"실행 오류"};
+function drawGate() {
+  const phase = stage?.status;
+  const index = {proposed:0,awaiting_approval:2,approved:3,running:3,completed:4,held:0,rejected:2}[phase];
+  for (const [i,li] of Array.from($("progress").children).entries()) li.className = i===index?"now":i<index?"done":"";
+  for (const [id,allowed] of Object.entries({dry:"proposed",approve:"awaiting_approval",deny:"awaiting_approval",run:"approved"}))
+    $(id).hidden = phase !== allowed;
+  $("restart").hidden = !["rejected","error"].includes(phase);
+  $("current-state").textContent = labels[phase] || "계획 작성 중";
+  $("run-code").textContent = stage ? "RUN "+stage.id.slice(0,8)+(stage.digest ? " / SHA "+stage.digest.slice(0,12):"") : "";
+  $("gate-hint").textContent = phase === "awaiting_approval" ? "Dry-run에서 패치 적용 대상 또는 FIFO 클록 입력을 확인하고 SHA-256을 고정했습니다."
+    : phase === "proposed" ? "공개 세션 · 설계자와 검토자 역할을 체험합니다. Dry-run으로 실행 대상을 확인하세요." : "";
+}
+async function refreshAudit() {
+  auditRows = await rpc("audit");
+  $("timeline").replaceChildren();
+  for (const e of auditRows.slice().reverse()) {
+    const li=document.createElement("li");
+    li.textContent=[e.time.slice(11,19)+" UTC",e.run.slice(0,8),e.actor,e.action,e.state,e.digest?.slice(0,12)].filter(Boolean).join(" · ");
+    $("timeline").append(li);
+  }
+  drawGate();
+}
+async function prepareFifo() {
+  const proposal=await rpc("fifo_plan",{request:$("fifo-query").value,variant:$("fifo-variant").value});
+  stage=proposal.state;
+  fifoManifest=proposal.manifest;
+  const m=fifoManifest;
+  plan={sha:null};
+  $("switch-example").textContent="PLL 실행 보류 사례 보기";
+  $("work").hidden=false;
+  $("reference").hidden=$("edit").hidden=$("model").hidden=true;
+  $("case-kind").textContent="동기 FIFO · 4 × 8비트";
+  $("case-name").textContent="sync_fifo";
+  $("case-mode").textContent="순차 회로 평가";
+  $("scenario").textContent="요청과 관련된 사양을 검색하고, 매 클록의 출력과 점유 수를 독립적인 큐 모델과 대조합니다.";
+  $("delta").textContent=m.request;
+  $("target").textContent="rtl/sync_fifo.sv · "+m.variant;
+  $("method").textContent="Yosys 합성 회로 · 클록 상승 에지 / 큐 점수판";
+  $("planned").textContent=m.steps ? m.suite+" · "+m.steps.length+"클록" : "관련 사양이 충분하지 않아 실행을 보류했습니다.";
+  $("sources").replaceChildren(...m.citations.map(x=>source(x.source,x.text)));
+  $("patch-note").textContent="입력 순서: rst, push, pop, din";
+  $("diff").textContent=(m.steps || []).map((r,i)=>String(i+1).padStart(2)+"   "+r.join("  ")).join("\n");
+  $("hashes").textContent=JSON.stringify(m.inputs,null,2);
+  await refreshAudit();
+  notice($("planned").textContent);
+}
+function fifoResults() {
+  const box=$("fifo-results"); box.replaceChildren();
+  const h=document.createElement("h3");
+  const bad=result.rows.filter(r=>!r.passed);
+  h.textContent=result.verdict+" · "+result.rows.length+"클록 중 "+bad.length+"건 불일치";
+  const p=document.createElement("p");
+  p.textContent="기대값과 관측값은 점유 수, empty, full, dout 순서입니다.";
+  const table=document.createElement("table");
+  const head=table.createTHead().insertRow();
+  for (const label of ["클록","rst / push / pop / din","기대값","관측값"]) {const th=document.createElement("th"); th.textContent=label;head.append(th);}
+  const body=table.createTBody();
+  for (const row of result.rows) {
+    const tr=body.insertRow();
+    for (const v of [row.step,row.stimulus.join(" / "),row.expected.join(" / "),row.actual.join(" / ")]) tr.insertCell().textContent=v;
+    if (!row.passed) tr.lastChild.className="bad";
+  }
+  box.append(h,p,table);
+}
 function lock(value) {
   busy = value;
   for (const id of [
@@ -147,7 +216,9 @@ function lock(value) {
     $("switch-example").hidden = true;
     $("import").disabled = true;
   }
-  $("run").disabled = value || !plan?.patch;
+  for (const id of ["dry","approve","deny","run","restart","fifo-query","fifo-variant","fifo-search","fifo-export"])
+    $(id).disabled = value;
+  drawGate();
   for (const b of document.querySelectorAll(".chips button"))
     b.disabled = value;
 }
@@ -169,6 +240,8 @@ function startNavigation() {
   window.history.replaceState(navigationState(), "");
 }
 function invalidate() {
+  stage = null;
+  drawGate();
   if (result) startNavigation();
   plan = null;
   result = null;
@@ -235,7 +308,10 @@ function showHold(v) {
 async function prepare() {
   invalidate();
   notice("명세와 검사 함수를 대조하고 있습니다…");
+  if (kind === "fifo") return prepareFifo();
   const v = await rpc("prepare", { contract, extra });
+  stage = v.state;
+  await refreshAudit();
   plan = v;
   showHold(v);
   $("switch-example").textContent =
@@ -262,7 +338,7 @@ async function prepare() {
     v.decision === "review" && kind !== "pll"
       ? "현재 근거로는 기대 동작을 확정할 수 없습니다. 명세 원문과 관련 소스를 확인하세요."
       : kind === "caliptra"
-        ? "기존 0바이트 검사는 두 RTL 모두 통과했습니다. 새 명세가 금지한 입력을 이전 RTL이 여전히 허용하는지 확인하세요."
+        ? "이전·신규 RTL에서 추출한 DMA 길이 판정식은 기존 0바이트 검사를 모두 통과했습니다. 새 명세가 금지한 값에서 두 판정식이 어떻게 달라지는지 확인하세요."
         : kind === "pll"
           ? "분주값이 1~4여도 PLL이 잠긴 경우에만 쓸 수 있습니다. 현재 검사에는 잠금 상태 입력이 없습니다."
           : kind === "counter"
@@ -309,14 +385,6 @@ async function prepare() {
   $("planned").textContent = v.patch
     ? v.vectors.length + "건 추가 · 원본 파일 쓰기 없음"
     : $("delta").textContent;
-  $("run").textContent =
-    v.decision === "review"
-      ? "실행 보류 · 패치 없음"
-      : localToken
-        ? "계획 승인 · 로컬 pytest 실행"
-        : kind === "caliptra"
-          ? "계획 승인 · 두 RTL 검증"
-          : "계획 승인 · 측정값 대조";
   $("patch-note").textContent = v.patch
     ? v.file + " · SHA-256 " + v.sha.slice(0, 16)
     : v.reason;
@@ -360,7 +428,19 @@ async function prepare() {
 }
 async function openProject(next, text = null) {
   notice("프로젝트를 여는 중…");
-  const init = await rpc("open", { kind: next, text });
+  await rpc("new_case");
+  const init = next === "fifo" ? {default:""} : await rpc("open", { kind: next, text });
+  $("fifo-config").hidden = next !== "fifo";
+  $("specs").hidden = next === "fifo";
+  $("register-results").hidden = next === "fifo";
+  $("fifo-results").hidden = next !== "fifo";
+  $("fifo-export").hidden = next !== "fifo";
+  for (const id of ["accept","reject","note","receipt"]) $(id).hidden = next === "fifo";
+  for (const id of ["note","receipt"]) document.querySelector('label[for="'+id+'"]').hidden = next === "fifo";
+  $("handoff-desc").textContent = next === "fifo" ? "검증 요청, 사양 근거, 클록별 비교와 승인 기록을 JSON으로 저장합니다." : "검토한 패치와 입력 해시를 묶어 로컬 테스트 또는 코드 리뷰에 전달합니다.";
+  $("handoff-title").textContent = next === "fifo" ? "FIFO 검증 기록" : "패치 채택 판단";
+  $("diff-title").textContent = next === "fifo" ? "클록별 입력" : "테스트 패치";
+  $("delta-title").textContent = next === "fifo" ? "검증 요청" : "명세 변경";
   if (events.length && !result) startNavigation();
   invalidate();
   $("work").hidden = true;
@@ -494,11 +574,13 @@ function nativeTable(runs) {
   }
 }
 async function verify() {
-  if (!plan?.patch) return;
+  if (!stage || stage.status !== "approved") return;
   const start = navigationVersion;
-  log("검증 계획 승인");
+
   notice("승인한 패치와 명세를 검증하고 있습니다…");
-  result = await rpc("verify");
+  result = await rpc("verify",{actor:"engineer",digest:stage.digest});
+  stage = result.state;
+  await refreshAudit();
   if (localToken) {
     notice("로컬 임시 복사본에서 두 RTL의 pytest를 실행 중입니다…");
     const response = await fetch("/api/verify", {
@@ -520,17 +602,19 @@ async function verify() {
     const payload = await response.json();
     if (!response.ok) {
       result = null;
+      stage=await rpc("native_error");
+      await refreshAudit();
       throw Error(payload.error || "로컬 실행 오류");
     }
     nativeRuns = payload;
   }
   nativeTable(nativeRuns);
   log("검증 완료");
-  scores();
+  if (kind === "fifo") fifoResults(); else scores();
   for (const tab of ["result", "deliver"])
     document.querySelector('[data-tab="' + tab + '"]').disabled = false;
   if (start === navigationVersion) selectTab("result");
-  notice("검증을 마쳤습니다. 누락된 반례와 미측정 입력을 확인하세요.");
+  notice(kind === "fifo" ? "FIFO 검증을 마쳤습니다. 클록별 기대값과 관측값을 확인하세요." : "검증을 마쳤습니다. 누락된 반례와 미측정 입력을 확인하세요.");
 }
 async function addInput(n) {
   if (!Number.isSafeInteger(n) || n < 0 || n >= 2 ** plan.after.width)
@@ -545,7 +629,7 @@ async function addInput(n) {
 }
 function renderEvents() {
   $("events").replaceChildren();
-  for (const e of events) {
+  for (const e of [...events,...auditRows].sort((a,b)=>a.time.localeCompare(b.time))) {
     const li = document.createElement("li");
     li.textContent = e.time.slice(11, 19) + " UTC · " + e.action;
     $("events").append(li);
@@ -571,7 +655,7 @@ async function handoff(decision) {
     decision,
     note,
     native: nativeRuns,
-    events: [...events, entry],
+    events: [...events, ...auditRows, entry],
   });
   const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
   download(
@@ -596,7 +680,7 @@ $("save-hold").onclick = () =>
     };
     const record = await rpc("hold", {
       note: $("hold-note").value,
-      events: [...events, entry],
+      events: [...events, ...auditRows, entry],
     });
     download(
       new Blob([JSON.stringify(record, null, 2)], { type: "application/json" }),
@@ -636,6 +720,16 @@ $("edit-save").onclick = () =>
     await prepare();
   });
 $("run").onclick = () => action(verify);
+for (const [button, transition, actor] of [["dry","dry_run","engineer"],["approve","approve","reviewer"],["deny","reject","reviewer"]])
+  $(button).onclick = () => action(async () => {
+    stage = await rpc("gate", {action:transition,actor,digest:stage.digest});
+    await refreshAudit();
+    notice(labels[stage.status]);
+  });
+$("restart").onclick = () => action(prepare);
+$("fifo-search").onclick = () => action(prepare);
+for (const id of ["fifo-query","fifo-variant"]) $(id).oninput = invalidate;
+$("fifo-export").onclick = () => download(new Blob([JSON.stringify({manifest:fifoManifest,result,events:auditRows},null,2)],{type:"application/json"}),"fifo-review.json");
 $("filter").onchange = renderRows;
 $("add").onclick = () =>
   action(() =>
@@ -670,7 +764,16 @@ $("receipt").onchange = () =>
     renderEvents();
     notice("입력과 패치 해시를 대조했습니다.");
   });
-action(async () => {
+if (new URLSearchParams(location.search).get("team") !== "1") action(async () => {
+  const build = await fetch("./build.json");
+  if (build.ok) {
+    const {revision} = await build.json();
+    if (/^[a-f0-9]{40}$/.test(revision)) {
+      $("build-revision").textContent = revision.slice(0,7);
+      $("build-revision").href = "https://github.com/sokldjs554/rdl-testbridge/commit/"+revision;
+      $("build-revision").hidden = false;
+    }
+  }
   const ref = await fetch("./reference.json");
   if (ref.ok) reference = await ref.json();
   if (new URLSearchParams(location.search).get("local") === "1") {

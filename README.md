@@ -1,6 +1,8 @@
 # RDL TestBridge
 
-레지스터 명세를 바꾼 검증 엔지니어가 **기존 테스트에 적용할 Git 패치**를 얻는 Linux CLI다. 변경 전후의 SystemRDL, 검사할 레지스터 또는 필드, 실제 동작을 관측하는 검사 함수를 입력한다. 허용값을 명확히 읽을 수 있으면 경계값 테스트를 만들고, 판단이 필요한 변경은 근거 행과 함께 검토 대상으로 넘긴다.
+검증 엔지니어가 SystemRDL 명세 변경이나 FIFO 동작 검증을 요청하고, 근거 확인부터 승인·시뮬레이션·결과 인계까지 수행하는 RTL 검증 작업대입니다. 레지스터 변경은 기존 pytest에 적용할 Git 패치로, FIFO 요청은 클록별 점수판 결과로 남습니다. 팀에서는 동일한 FastAPI 서비스와 MCP 도구, SQLite 실행 이력을 사용합니다.
+
+**[대표 데모 열기](https://sokldjs554.github.io/rdl-testbridge/)** · [팀 서버와 직접 실행하기](docs/integrated.md) · [통합판 실행 근거](evidence/integration)
 
 예를 들어 Caliptra의 DMA 블록 크기는 12비트에 128을 담을 수 있지만, 변경된 RTL은 128바이트 전송을 거부한다. 이 프로젝트가 만든 테스트는 이전 RTL에서 그 차이를 실제로 잡는다. [명세가 바뀐 PR](https://github.com/chipsalliance/caliptra-rtl/pull/1369) · [생성된 패치](evidence/examples/caliptra/tests.patch) · [이전 RTL의 실패 기록](evidence/examples/caliptra/verify-base.json)
 
@@ -77,7 +79,7 @@ git -C "$project_dir" apply "$run_dir/proposal/tests.patch"
 | VestaRV PWM, 원본 및 실험용 변경 | 원본 VHDL, 버스 드라이버와 이벤트 모니터로 상태 플래그·펄스 수·high 사이클 관측 | 원본에서 리셋과 쓰기 검사 3개 통과. 의도적으로 판정을 뒤집은 RTL에서 쓰기 0·1 검사 모두 실패. |
 | 설명 수정 대조군 2건 | Caliptra #1534의 다른 필드 참조명 정정, PWM 대상 필드의 공백만 변경 | 양쪽 모두 패치 0개. Caliptra의 다른 필드에 생긴 문구 변경은 별도 검토 항목에 표시. |
 
-Caliptra용 추가 변환기는 동일한 벡터를 업스트림의 실제 C 펌웨어 smoke test에 넣는 패치를 만든다. 원본 Makefile로 RISC-V ELF와 프로그램 이미지를 빌드했다. 전체 칩 시뮬레이션은 필요한 Arm 모델 파일 부재로 완료하지 못했다. VestaRV는 고정된 공개 커밋의 동작과 로컬에서 만든 반례를 대조한다. [Caliptra 절차·원본 빌드 기록](docs/caliptra.md) · [PWM 절차·출처](docs/second-ip.md) · [실행 결과 원본](evidence/examples/summary.json)
+Caliptra용 추가 변환기는 동일한 벡터를 업스트림의 실제 C 펌웨어 smoke test에 넣는 패치를 만든다. 원본 Makefile로 RISC-V ELF와 프로그램 이미지를 빌드했다. 링크한 초기 빌드 기록에서는 Arm 모델 파일 부재로 전체 칩 실행이 중단됐다. 이후 사용자가 별도 Codespaces에서 확인한 신규 RTL DMA 스모크 테스트와 이 판정식 검사는 서로 다른 실행이다. VestaRV는 고정된 공개 커밋의 동작과 로컬에서 만든 반례를 대조한다. [Caliptra 절차·원본 빌드 기록](docs/caliptra.md) · [PWM 절차·출처](docs/second-ip.md) · [실행 결과 원본](evidence/examples/summary.json)
 
 ```sh
 uv run --frozen python -m pytest -q

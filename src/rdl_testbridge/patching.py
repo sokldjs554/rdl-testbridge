@@ -226,6 +226,12 @@ from pathlib import Path
 collected = []
 passed = set()
 failed = set()
+assertion_failures = set()
+
+def pytest_runtest_makereport(item, call):
+    if call.when == 'call' and call.excinfo and isinstance(call.excinfo.value, AssertionError):
+        assertion_failures.add(item.nodeid)
+
 skipped = set()
 
 def pytest_collection_finish(session):
@@ -245,7 +251,7 @@ def pytest_runtest_logreport(report):
 
 def pytest_sessionfinish(session, exitstatus):
     payload = dict(collected=collected, passed=sorted(passed - failed - skipped),
-                   failed=sorted(failed), skipped=sorted(skipped))
+                   failed=sorted(failed), skipped=sorted(skipped), assertions=sorted(assertion_failures))
     Path(os.environ['RDL_TESTBRIDGE_RECEIPT']).write_text(json.dumps(payload))
 '''
 
@@ -288,7 +294,7 @@ def verify_patch(root: Path, file: str, patch: str, *, timeout: int = 60, revisi
                 raise ValueError('Source preimage changed while copying the project.')
             diff = scratch / 'candidate.patch'
             diff.write_bytes(patch.encode())
-            env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+            env = {k: v for k, v in os.environ.items() if not k.startswith(('GIT_', 'ADT_'))}
             env.update(revision_env or {})
             # Relative entries resolve inside each run's copy; keep project modules off the original path.
             imported = [(root / entry).resolve() for entry in env.get('PYTHONPATH', '').split(os.pathsep) if entry]
