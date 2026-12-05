@@ -518,3 +518,11 @@ article {border-radius:12px;box-shadow:0 10px 35px #1328490c;}
 .flow #gate-controls button.primary:hover{background:#ffd0a6;}
 .mast h1{margin-bottom:.2em;}
 @media(max-width:730px){.flow .gatehint{font-size:.8rem;}.flow .flow-action{gap:5px;}}
+
+#intro-title {font-size:clamp(1.65rem,3vw,2.5rem);line-height:1.2;text-wrap:balance;word-break:keep-all;}
+#intro-lead {max-width:62ch;}
+#review-brief {display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;margin:.8rem 0 1rem;}
+#review-brief div {display:grid;grid-template-columns:8.3em 1fr;gap:.6rem;align-items:baseline;}
+#review-brief dt {color:#23488a;font-size:.9rem;font-weight:750;}
+#review-brief dd {margin:0;font-size:.95rem;line-height:1.45;word-break:keep-all;}
+@media(max-width:540px){#review-brief div{grid-template-columns:6.6em 1fr;gap:.4rem;}#review-brief dt,#review-brief dd{font-size:.88rem;}}

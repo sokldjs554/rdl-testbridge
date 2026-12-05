@@ -241,6 +241,7 @@ function startNavigation() {
 }
 function invalidate() {
   stage = null;
+  showIntro(false);
   drawGate();
   if (result) startNavigation();
   plan = null;
@@ -305,6 +306,20 @@ function showHold(v) {
       ? "같은 분주값 2라도 쓰기 시점의 pll_locked 상태에 따라 결과가 달라집니다. 기존 기록에는 분주값과 허용 여부만 있습니다. 어느 클록 에지에서 잠금 상태를 읽으며, 잠금이 풀렸을 때 무엇을 관측해야 합니까?"
       : "명세와 현재 검사만으로 기대 동작을 정할 수 없습니다. 실행 전에 확인할 상태, 관측 시점 또는 설계 의도를 기록하세요.";
 }
+function showIntro(defaultDma, vectors = []) {
+  $("review-brief").hidden = !defaultDma;
+  $("intro-kind").textContent = defaultDma ? "Caliptra DMA · 명세 변경 검토" : "설계 · 검증 / 실행 콘솔";
+  $("intro-title").textContent = defaultDma ? "이전 RTL은 금지된 DMA 길이도 허용할까요?" : "RTL 검증 콘솔";
+  $("intro-lead").textContent = defaultDma
+    ? "기존 검사는 0바이트만 확인해 두 버전 모두 통과했습니다. 새 명세를 기준으로 이전·신규 RTL의 길이 판정식을 비교해 보세요."
+    : "요청과 근거를 검토하고, 승인된 계획으로 기대값과 관측값을 대조합니다.";
+  if (defaultDma) {
+    $("proposal-brief").textContent = `기존 검사에 입력 ${vectors.length}개를 더하는 패치입니다. 새 명세가 거부하는 128·256바이트도 검사합니다.`;
+    $("coverage-brief").textContent = vectors.some(row => row.value === 512)
+      ? "512바이트가 이번 패치에 포함됐습니다. 검사 목록이 달라졌으므로 새 계획을 승인한 뒤 다시 비교하세요."
+      : "기본 패치에서 빠진 값입니다. 전체 입력을 대조해 512바이트에서 차이가 보이면, 다음 검증에서도 잡을 수 있게 검사에 추가하세요.";
+  }
+}
 async function prepare() {
   invalidate();
   notice("명세와 검사 함수를 대조하고 있습니다…");
@@ -313,6 +328,7 @@ async function prepare() {
   stage = v.state;
   await refreshAudit();
   plan = v;
+  showIntro(kind === "caliptra" && contract === original && Boolean(v.patch), v.vectors);
   showHold(v);
   $("switch-example").textContent =
     kind === "pll" ? "Caliptra 검증 사례 보기" : "PLL 실행 보류 사례 보기";
@@ -508,6 +524,11 @@ function scores() {
       result.gaps.length +
       "건을 찾았습니다. 값을 선택하면 패치를 다시 생성합니다."
     : "확인한 입력 중 패치 밖에서 발견된 반례가 없습니다.";
+  const missing512 = kind === "caliptra" && result.gaps.find(row => row.value === 512);
+  if (missing512) {
+    const g = missing512;
+    $("gap-text").textContent = `512바이트는 현재 패치에 없습니다. 명세 기대는 ${word(g.accepted)}, 이전 회로는 ${word(g.base)}, 신규 회로는 ${word(g.head)}입니다. ‘+ 512’를 누르면 이 차이를 검사에 남기고 새 계획을 검토할 수 있습니다.`;
+  }
   $("gap-buttons").replaceChildren();
   for (const g of result.gaps.slice(0, 12)) {
     const b = document.createElement("button");
