@@ -1,0 +1,6 @@
+addrmap adc {
+    reg {
+        desc = "Valid values are 2 through 9.";
+        field { sw = rw; hw = r; } count[4];
+    } sample_count;
+};

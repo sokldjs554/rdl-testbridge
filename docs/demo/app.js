@@ -1,99 +1,219 @@
 "use strict";
-const el = id => document.getElementById(id);
-const worker = new Worker("worker.js");
-let sequence = 0, original, bundle, outcome;
-function status(text, error = false) {
-  el("status").textContent = text;
-  el("status").className = error ? "error" : "";
+const $ = id => document.getElementById(id);
+const worker = new Worker("./worker.js");
+const requests = new Map();
+let reference=null, localToken=null, nativeRuns=null;
+let serial=0, busy=false, kind="caliptra", original="", contract="", extra=[];
+let plan=null, result=null, events=[];
+function rpc(action,args={}) {
+  const id=++serial;
+  return new Promise((resolve,reject)=>{requests.set(id,{resolve,reject});worker.postMessage({id,action,args});});
 }
-function invalidate() {
-  sequence++;
-  bundle = outcome = null;
-  el("proposal").hidden = el("results").hidden = true;
-  el("verify").disabled = false;
-  el("prepare").disabled = false;
-  status("편집한 명세로 패치를 생성하세요.");
+worker.onmessage=({data})=>{
+  const task=requests.get(data.id);requests.delete(data.id);
+  if(task) data.error ? task.reject(new Error(data.error)) : task.resolve(data.result);
+};
+worker.onerror=()=>{for(const r of requests.values())r.reject(new Error("브라우저 실행 환경을 시작할 수 없습니다. 새로고침하세요."));requests.clear();};
+function notice(text,error=false){$("status").textContent=text;$("status").className=error?"notice error":"notice";}
+function log(action){events.push({time:new Date().toISOString(),action,patch_sha256:plan?.sha||null});}
+function selectTab(name){
+  document.querySelectorAll("[data-tab]").forEach(b=>{const on=b.dataset.tab===name;b.setAttribute("aria-pressed",on);$(b.dataset.tab).hidden=!on;});
 }
-function request(action, extra = {}) {
-  worker.postMessage({id: ++sequence, action, ...extra});
+function lock(value){
+  busy=value;
+  for(const id of ["project","import","edit-save","example128","add","accept","reject","manual","contract","receipt"])$(id).disabled=value;
+  if(localToken){$("project").disabled=true;$("import").disabled=true;}
+  $("run").disabled=value||!plan?.patch;
+  for(const b of document.querySelectorAll(".chips button"))b.disabled=value;
 }
-function download(name, value) {
-  const url = URL.createObjectURL(new Blob([value], {type: "text/plain;charset=utf-8"}));
-  const a = document.createElement("a");
-  a.href = url; a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+async function action(fn){
+  if(busy)return;
+  lock(true);
+  try{await fn();}catch(e){notice(e.message,true);}finally{lock(false);}
 }
-function preset() {
-  invalidate();
-  const n = el("preset").value;
-  if (n === "default") el("contract").value = original;
-  else if (n === "32") el("contract").value = original.replace("32, and 64", "and 32").replace("than 64", "than 32");
-  else el("contract").value = original.replace("and 64", "64, and 128").replace("than 64", "than 128");
+function invalidate(){
+  plan=null;result=null;nativeRuns=null;
+  for(const tab of ["result","deliver"])document.querySelector('[data-tab="'+tab+'"]').disabled=true;
+  $("native-log").hidden=true;
+  $("run").disabled=true;
+  $("diff").textContent="";$("planned").textContent="계획을 다시 생성하세요.";
+  selectTab("plan");
 }
-function render() {
-  const scores = el("scores");
-  scores.replaceChildren();
-  for (const [rev, name] of [["head","신규 RTL"],["base","이전 RTL"]]) {
-    const {rows, baseline} = outcome[rev];
-    const first = Number(baseline.expected === baseline.observed);
-    const passed = rows.filter(r => r.expected === r.observed).length + first;
-    const p = document.createElement("p"), b = document.createElement("b");
-    b.textContent = name + " · " + passed + "/" + (rows.length+1) + " 통과";
-    p.append(b, "기존 검사 " + first + "/1 · 패치 검사 " + (passed-first) + "/" + rows.length);
-    scores.append(p);
-  }
-  const tbody = document.querySelector("tbody");
-  tbody.replaceChildren();
-  outcome.head.rows.forEach((head, i) => {
-    const base = outcome.base.rows[i];
-    if (el("fail-only").checked && head.expected === head.observed && base.observed === head.expected) return;
-    const tr = tbody.insertRow(); tr.insertCell().textContent = head.value;
-    const show = value => value ? "허용" : "거부";
-    tr.insertCell().textContent = show(head.expected);
-    for (const row of [head,base]) {
-      const td = tr.insertCell(), mismatch = row.expected !== row.observed;
-      td.textContent = show(row.observed) + (mismatch ? " · 불일치" : "");
-      if (mismatch) td.className = "bad";
+function ruleText(side){
+  const r=side?.rule;
+  if(!r)return "명시된 수치 규칙 없음";
+  return r.kind==="range"?r.min+" ~ "+r.max:"{"+r.values.join(", ")+"}";
+}
+function source(title,lines){
+  const d=document.createElement("details"),s=document.createElement("summary"),pre=document.createElement("pre");
+  d.className="evidence";s.textContent=title;pre.textContent=lines||"없음";d.append(s,pre);return d;
+}
+async function prepare(){
+  invalidate();notice("명세와 검사 함수를 대조하고 있습니다…");
+  const v=await rpc("prepare",{contract,extra});
+  plan=v;
+  $("work").hidden=false;
+  $("case-kind").textContent=kind==="caliptra"?"Caliptra · 실제 업스트림 변경 #1369":kind==="counter"?"ADC · 의도적 결함을 넣은 연습 설계":"내 프로젝트 · 로컬에서 컴파일한 명세";
+  $("case-name").textContent=v.entity;
+  $("case-mode").textContent=localToken?"로컬 pytest · RTL 실행":kind==="caliptra"?"RTL 회로 평가":"측정 기록 대조";
+  $("scenario").textContent=kind==="caliptra"?"기존 0바이트 검사는 두 RTL 모두 통과했습니다. 새 명세가 금지한 입력을 이전 RTL이 여전히 허용하는지 확인하세요.":kind==="counter"?"샘플 수의 허용 범위가 2~5에서 2~9로 넓어졌습니다. 새로 허용된 구간 안에서 실제 회로가 거부하는 값을 찾으세요.":"가져온 명세에서 테스트를 생성하고, 보유한 RTL 측정 기록과 대조합니다.";
+  $("delta").textContent=v.decision==="patch"?"새 명세를 기대값으로 사용합니다. 경계값, 인접값, 이전에 허용됐던 입력을 우선 검사합니다.":v.decision==="review"?"자동으로 기대값을 정할 수 없습니다. 원문과 관련 코드를 검토하세요.":"이 명세와 테스트에는 추가할 검사가 없습니다.";
+  $("oldrule").textContent=ruleText(v.before);$("newrule").textContent=ruleText(v.after);
+  const prior=kind==="caliptra" && contract===original && extra.length===0 && reference;
+  $("reference").hidden=!prior;
+  if(prior){
+    const cells=$("ref-values");cells.replaceChildren();
+    for(const [title,counts] of [["기존 검사 · 양쪽 RTL",prior.base.baseline],["패치 후 · 이전 RTL",prior.base.after],["패치 후 · 신규 RTL",prior.head.after]]){
+      const item=document.createElement("div"),label=document.createElement("span"),value=document.createElement("b");
+      label.textContent=title;value.textContent=counts.join(" / ")+" 통과";item.append(label,value);cells.append(item);
     }
-  });
-  el("no-fail").hidden = tbody.rows.length !== 0;
+  }
+  $("edit").hidden=kind!=="caliptra";
+  $("method").textContent=localToken?"신뢰한 로컬 테스트 · 신규/이전 각각 기존·패치 후 pytest":kind==="caliptra"?"두 RTL에서 합성한 길이 판정 회로 · 12비트":"로컬 측정 CSV · "+(v.measurement_file||"미제공");
+  $("target").textContent=v.file;
+  $("planned").textContent=v.patch?v.vectors.length+"건 추가 · 원본 파일 쓰기 없음":$("delta").textContent;
+  $("run").textContent=localToken?"계획 승인 · 로컬 pytest 실행":kind==="caliptra"?"계획 승인 · 두 RTL 검증":"계획 승인 · 측정값 대조";
+  $("patch-note").textContent=v.patch?v.file+" · SHA-256 "+v.sha.slice(0,16):v.reason;
+  $("diff").textContent=v.patch||v.reason;
+  $("hashes").textContent=JSON.stringify({other_changes:v.other,input_sha256:v.inputs},null,2);
+  $("model").hidden=!v.model_review;
+  if(v.model_review)$("model-data").textContent=JSON.stringify(v.model_review,null,2);
+  const sources=$("sources");sources.replaceChildren();
+  for(const [label,s] of [["변경 전",v.before],["변경 후",v.after]]){
+    if(s.source)sources.append(source(label+" · "+s.source+":"+(s.rule_line||s.line),s.desc));
+  }
+  for(const hit of v.evidence)sources.append(source(hit.id+" · "+hit.path+":"+hit.line,hit.text));
+  log("계획 생성");notice(v.patch?"검증 계획이 준비됐습니다. 입력과 대상을 확인하고 실행하세요.":$("delta").textContent);
 }
-worker.onmessage = ({data}) => {
-  if (data.id !== sequence) return;
-  if (data.error) {
-    status(data.error, true);
-    el("prepare").disabled = !original;
-    el("verify").disabled = false;
-    return;
+async function openProject(next,text=null){
+  invalidate();$("work").hidden=true;events=[];extra=[];$("note").value="";$("manual").value="";$("edit").open=false;
+  kind=next;notice("프로젝트를 여는 중…");
+  const init=await rpc("open",{kind,text});
+  original=contract=init.default;$("contract").value=original;
+  let opt=document.querySelector('#project option[value="owned"]');
+  if(next==="owned"){
+    if(!opt){opt=new Option("내 프로젝트","owned");$("project").add(opt);}
+    opt.textContent=init.entity;
+  }else if(opt)opt.remove();
+  $("project").value=next;
+  log("프로젝트 열기");await prepare();
+}
+const word=b=>b===null?"미측정":b?"허용":"거부";
+function scores(){
+  $("scores").replaceChildren();
+  for(const [rev,label] of [["base","이전 RTL"],["head","신규 RTL"]]){
+    const rows=result.rows, measured=rows.filter(r=>r[rev]!==null), n=measured.filter(r=>r.accepted===r[rev]).length;
+    const baseline=result.baseline?.[rev];
+    const d=document.createElement("div"),s=document.createElement("small"),b=document.createElement("strong"),detail=document.createElement("span");
+    s.textContent=label;b.textContent=(n+(baseline?Number(baseline.observed===baseline.expected):0))+" / "+(rows.length+(baseline?1:0))+" 일치";
+    detail.textContent="불일치 "+(measured.length-n)+" · 미측정 "+(rows.length-measured.length)+(baseline?" · 기존 검사 1건 포함":" · 패치 입력 기준");
+    d.append(s,b,detail);$("scores").append(d);
   }
-  if (!original) {
-    original = data.value;
-    for (const key of ["contract","preset","restore","prepare"]) el(key).disabled = false;
-    preset(); status("실행 준비 완료");
-  } else if (data.value.patch) {
-    bundle = data.value;
-    el("diff").textContent = bundle.patch;
-    el("patch-summary").textContent = "test_dma_block_size.py에 검사 " + bundle.count + "건을 추가합니다.";
-    el("proposal").hidden = false;
-    el("prepare").disabled = false;
-    status("패치 생성 완료");
-  } else {
-    outcome = data.value;
-    render(); el("results").hidden = false; el("verify").disabled = false;
-    status("두 RTL 검증 완료"); el("results").scrollIntoView({block:"nearest"});
+  $("scope").textContent=(kind==="caliptra"?"회로 평가":"가져온 측정 기록")+" · "+result.domain.toLocaleString()+"개 가능 입력 중 "+result.measured.toLocaleString()+"개 값에서 패치 밖 반례도 탐색했습니다.";
+  $("gap-text").textContent=result.gaps.length?"선택한 검사 밖에서 불일치 "+result.gaps.length+"건을 찾았습니다. 값을 선택하면 패치를 다시 생성합니다.":"확인한 입력 중 패치 밖에서 발견된 반례가 없습니다.";
+  $("gap-buttons").replaceChildren();
+  for(const g of result.gaps.slice(0,12)){
+    const b=document.createElement("button");b.textContent="+ "+g.value;b.title="명세 "+word(g.accepted)+" / 이전 "+word(g.base)+" / 신규 "+word(g.head);
+    b.onclick=()=>action(()=>addInput(g.value));$("gap-buttons").append(b);
   }
-};
-worker.onerror = () => status("실행 환경을 시작하지 못했습니다. 새로고침 후 다시 시도하세요.",true);
-el("contract").oninput = invalidate;
-el("restore").onclick = el("preset").onchange = preset;
-el("prepare").onclick = () => {
-  invalidate(); el("prepare").disabled = true; status("패치 생성 중…");
-  request("prepare", {contract:el("contract").value});
-};
-el("verify").onclick = () => {
-  el("verify").disabled = true; status("두 RTL의 길이 판정식을 평가하는 중…"); request("verify");
-};
-el("patch-download").onclick = () => download("tests.patch",bundle.patch);
-el("rdl-download").onclick = () => download("axi_dma_reg.rdl",bundle.rdl);
-el("fail-only").onchange = render;
-request("init");
+  renderRows();
+}
+function renderRows(){
+  const body=$("rows");body.replaceChildren();
+  for(const r of result.rows){
+    if($("filter").checked&&r.base===r.accepted&&r.head===r.accepted)continue;
+    const tr=body.insertRow();tr.insertCell().textContent=r.value;tr.insertCell().textContent=word(r.accepted);
+    for(const observed of [r.base,r.head]){
+      const td=tr.insertCell(),bad=observed!==null&&observed!==r.accepted;
+      td.textContent=word(observed)+(bad?" · 불일치":"");if(bad)td.className="bad";
+    }
+  }
+  $("emptyrows").hidden=body.rows.length!==0;
+}
+function nativeTable(runs){
+  const block=$("native-results");block.replaceChildren();block.hidden=!runs;
+  if(!runs)return;
+  const title=document.createElement("h3");title.textContent="로컬 pytest 실행 기록";block.append(title);
+  for(const [rev,label] of [["base","이전 RTL"],["head","신규 RTL"]]){
+    const r=runs[rev].test;
+    const count=stage=>stage?stage.passed.length+"/"+stage.collected.length+" 통과":"실행되지 않음";
+    block.append(source(label+" · "+r.status+" · 기존 "+count(r.baseline)+" · 패치 후 "+count(r.after),
+      "단계 "+r.stage+" / 종료 코드 "+r.returncode+"\n"+r.stdout));
+  }
+}
+async function verify(){
+  if(!plan?.patch)return;
+  log("검증 계획 승인");notice("승인한 패치와 명세를 검증하고 있습니다…");
+  result=await rpc("verify");
+  if(localToken){
+    notice("로컬 임시 복사본에서 두 RTL의 pytest를 실행 중입니다…");
+    const response=await fetch("/api/verify",{method:"POST",headers:{"Content-Type":"application/json","X-Review-Token":localToken},
+      body:JSON.stringify({format:"rdl-plan/1",entity:plan.entity,target:plan.file,inputs:plan.inputs,
+      extra:plan.extra,patch_sha256:plan.sha,decision:"run-approved"})});
+    const payload=await response.json();
+    if(!response.ok){result=null;throw Error(payload.error||"로컬 실행 오류");}
+    nativeRuns=payload;
+  }
+  nativeTable(nativeRuns);log("검증 완료");scores();
+  for(const tab of ["result","deliver"])document.querySelector('[data-tab="'+tab+'"]').disabled=false;
+  selectTab("result");notice("검증을 마쳤습니다. 누락된 반례와 미측정 입력을 확인하세요.");
+}
+async function addInput(n){
+  if(!Number.isSafeInteger(n)||n<0||n>=2**plan.after.width)throw Error("필드 범위 안의 정수를 입력하세요.");
+  if(plan.vectors.some(r=>r.value===n))throw Error("이미 검사에 포함된 값입니다.");
+  if(extra.length>=256)throw Error("추가 검사는 256건까지 가능합니다.");
+  extra.push(n);log("검사 입력 추가 "+n);await prepare();notice(n+"을 추가했습니다. 변경된 패치를 다시 승인하세요.");
+}
+function history(){
+  $("events").replaceChildren();
+  for(const e of events){
+    const li=document.createElement("li");li.textContent=e.time.slice(11,19)+" UTC · "+e.action;$("events").append(li);
+  }
+}
+async function handoff(decision){
+  const note=$("note").value.trim();
+  if(decision==="rejected"&&!note)throw Error("반려 사유를 입력하세요.");
+  const entry={time:new Date().toISOString(),action:decision==="accepted"?"패치 채택":"패치 반려",patch_sha256:plan.sha};
+  const encoded=await rpc("export",{decision,note,native:nativeRuns,events:[...events,entry]});
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));
+  const a=document.createElement("a");a.href=url;a.download=plan.entity+"-"+decision+".zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  events.push(entry);history();notice("검토 묶음을 저장했습니다. 로컬 재검증 명령은 사용 안내에 있습니다.");
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{selectTab(b.dataset.tab);if(b.dataset.tab==="deliver")history();});
+$("project").onchange=()=>action(()=>openProject($("project").value));
+$("import").onclick=()=>$("pack").click();
+$("pack").onchange=()=>action(async()=>{
+  const file=$("pack").files[0];$("pack").value="";
+  if(!file)return;
+  if(file.size>8*1024*1024)throw Error("검토 패키지는 8 MiB까지 열 수 있습니다.");
+  await openProject("owned",await file.text());
+});
+$("contract").oninput=()=>{invalidate();notice("명세가 변경됐습니다. 계획을 다시 생성하세요.");};
+$("example128").onclick=()=>{invalidate();$("contract").value=original.replace("and 64","64, and 128").replace("than 64","than 128");notice("128바이트 예시를 불러왔습니다. 계획을 다시 생성하세요.");};
+$("edit-save").onclick=()=>action(async()=>{contract=$("contract").value;extra=[];await prepare();});
+$("run").onclick=()=>action(verify);
+$("filter").onchange=renderRows;
+$("add").onclick=()=>action(()=>addInput($("manual").value===""?NaN:Number($("manual").value)));
+$("accept").onclick=()=>action(()=>handoff("accepted"));
+$("reject").onclick=()=>action(()=>handoff("rejected"));
+$("to-deliver").onclick=()=>{selectTab("deliver");history();};
+$("receipt").onchange=()=>action(async()=>{
+  const f=$("receipt").files[0];$("receipt").value="";
+  if(!f)return;
+  if(f.size>8*1024*1024)throw Error("검증 기록이 8 MiB를 초과합니다.");
+  const r=JSON.parse(await f.text());
+  const sameInputs=r.inputs&&Object.keys(plan.inputs).length===Object.keys(r.inputs).length&&Object.entries(plan.inputs).every(([k,v])=>r.inputs[k]===v);
+  if(r.format!=="rdl-native/1"||r.patch_sha256!==plan.sha||!sameInputs||r.entity!==plan.entity)throw Error("다른 입력 또는 패치의 실행 기록입니다.");
+  $("native-log").hidden=false;$("native-log").textContent=r.test.status+" · "+r.test.stage+"\n"+r.test.stdout;
+  log("로컬 pytest 기록 확인 · "+r.test.status);history();notice("입력과 패치 해시를 대조했습니다.");
+});
+action(async()=>{
+  const ref=await fetch("./reference.json");
+  if(ref.ok)reference=await ref.json();
+  if(new URLSearchParams(location.search).get("local")==="1"){
+    const response=await fetch("/api/project");
+    if(!response.ok)throw Error("로컬 serve-review 서버를 확인하세요.");
+    const {token,project}=await response.json();localToken=token;
+    await openProject("owned",JSON.stringify(project));
+  }else await openProject("caliptra");
+});

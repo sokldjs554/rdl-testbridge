@@ -7,6 +7,7 @@ on:
       - 'scripts/browser_demo/**'
       - 'src/rdl_testbridge/**'
       - 'examples/caliptra/**'
+      - 'examples/review-counter/**'
       - '.github/workflows/demo-pages.yml'
   workflow_dispatch:
 
@@ -28,7 +29,10 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y yosys iverilog
-          python3 scripts/browser_demo/build.py
+          python3 -m venv "$RUNNER_TEMP/review-env"
+          source "$RUNNER_TEMP/review-env/bin/activate"
+          python -m pip install .
+          python scripts/browser_demo/build.py
           python3 scripts/browser_demo/check.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -4,7 +4,13 @@
 
 예를 들어 Caliptra의 DMA 블록 크기는 12비트에 128을 담을 수 있지만, 변경된 RTL은 128바이트 전송을 거부한다. 이 프로젝트가 만든 테스트는 이전 RTL에서 그 차이를 실제로 잡는다. [명세가 바뀐 PR](https://github.com/chipsalliance/caliptra-rtl/pull/1369) · [생성된 패치](evidence/examples/caliptra/tests.patch) · [이전 RTL의 실패 기록](evidence/examples/caliptra/verify-base.json)
 
-[브라우저에서 Caliptra DMA 검증하기](https://sokldjs554.github.io/rdl-testbridge/) · 블록 크기 명세의 허용 목록이나 범위를 고치고 패치를 내려받을 수 있다. 생성된 테스트를 실행할 때 브라우저는 고정된 두 RTL에서 합성한 길이 판정 회로를 입력마다 평가한다. 배포 빌드는 12비트 입력 전체를 Icarus 결과와 대조한다.
+## 변경 검토 작업대
+
+[작업대 열기](https://sokldjs554.github.io/rdl-testbridge/) · [내 RDL과 로컬 시뮬레이터 연결](https://sokldjs554.github.io/rdl-testbridge/guide.html) · [공고·도구 비교와 설계 결정](docs/workbench-design.md)
+
+Caliptra의 기본 검사는 변경 전후 모두 통과했지만, 예전 RTL은 128·256바이트까지 허용했다. 검증 계획을 승인하면 두 RTL에서 합성한 판정 회로에 패치의 테스트를 실행한다. 12비트 전체 입력도 대조해 패치가 놓친 512·1024·2048을 찾아낸다. 값을 추가하고 다시 승인하면 보강한 Git 패치와 검토 기록을 가져갈 수 있다.
+
+자기 설계에서는 `review-pack`으로 명세·검사 소스·선택적 측정 CSV를 묶어 브라우저에서 검토한다. `serve-review`는 같은 화면을 루프백에서 열어 신뢰하는 프로젝트의 실제 pytest와 로컬 EDA 도구를 실행한다. `check-reviewed`는 입력 해시와 채택한 패치를 다시 계산한 뒤 별도 복사본에서 검증한다. 공개 사이트의 사용자 파일은 브라우저 메모리에서 처리한다. ADC 샘플 수 연습 프로젝트에는 의도적인 RTL 결함, 파형 대신 사용한 관측 CSV 생성기, 회귀 테스트가 포함되어 있다.
 
 ## 첫 실행
 

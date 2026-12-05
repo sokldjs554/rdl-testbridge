@@ -1,0 +1,9 @@
+[input]
+base = ["before.rdl"]
+head = ["after.rdl"]
+top = "adc"
+[consumer]
+entity = "adc.sample_count"
+file = "test_count.py"
+callable = "check_value"
+sources = ["count.sv","test_count.py"]

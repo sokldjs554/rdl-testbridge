@@ -5,6 +5,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "dist"))
 import adapter
+import review
+import io
+import json
+import base64
+import zipfile
 
 
 def failures(result):
@@ -28,5 +33,37 @@ def check():
         raise AssertionError(invalid)
 
 
+def workbench():
+    load = lambda name: review.load_case((ROOT / f"dist/{name}.review.json").read_text())
+    for name, gap in [("caliptra", 512), ("counter", 7)]:
+        pack = load(name)
+        cpu = name == "caliptra"
+        plan = review.inspect(pack, adapter.DEFAULT, [], cpu)
+        first = review.evaluate(pack, plan)
+        assert gap in {r["value"] for r in first["gaps"]}
+        expanded = review.inspect(pack, adapter.DEFAULT, [gap], cpu)
+        result = review.evaluate(pack, expanded)
+        assert gap not in [r["value"] for r in result["gaps"]]
+        assert any(r["value"] == gap for r in result["rows"])
+        assert plan["sha"] != expanded["sha"]
+        for decision in ["accepted","rejected"]:
+            data = review.handoff(expanded,result,decision,"checked",[])
+            with zipfile.ZipFile(io.BytesIO(base64.b64decode(data))) as archive:
+                assert ("tests.patch" in archive.namelist()) == (decision == "accepted")
+                assert json.loads(archive.read("plan.json"))["extra"] == [gap]
+    pack = load("counter")
+    pack["measurements"] = [[4, True, None]]
+    sparse = review.evaluate(pack, review.inspect(pack, "", [], False))
+    assert all(r["head"] is None for r in sparse["rows"])
+    pack["consumer_source"] += "# drift"
+    try:
+        review.load_case(json.dumps(pack))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Changed consumer was accepted")
+
+
 if __name__ == "__main__":
     check()
+    workbench()

@@ -13,6 +13,8 @@ from .evidence import propose, retrieve
 from .patching import generate_patch, verify_patch
 from .spec import compare
 from .vectors import select_vectors
+from .local_review import serve
+from .workspace import capture, replay, write_new
 
 
 def encode(value: object) -> str:
@@ -107,12 +109,43 @@ def main(argv=None) -> int:
         if name == "verify":
             command.add_argument("--bundle", required=True, type=Path)
             command.add_argument("--timeout", type=int, default=90, help="Total verification time budget in seconds.")
+    export = commands.add_parser("review-pack", help="Compile a local case for private browser review.")
+    export.add_argument("case", type=Path)
+    export.add_argument("--llm-url", help="Optional local evidence review endpoint.")
+    export.add_argument("--model")
+    export.add_argument("--observations", type=Path, help="Optional measured CSV with value,base,head columns.")
+    export.add_argument("-o", "--output", type=Path, required=True)
+    check = commands.add_parser("check-reviewed", help="Regenerate and execute an approved patch on your trusted local checkout.")
+    check.add_argument("case", type=Path)
+    check.add_argument("--plan", type=Path, required=True)
+    check.add_argument("--timeout", type=int, default=90)
+    local = commands.add_parser("serve-review", help="Review and run one trusted project on loopback.")
+    local.add_argument("case", type=Path)
+    local.add_argument("--assets", type=Path, required=True)
+    local.add_argument("--revision-env", required=True, help="Checker setting that selects base or head.")
+    local.add_argument("--observations", type=Path)
+    local.add_argument("--port", type=int, default=0)
+    local.add_argument("--timeout", type=int, default=90)
     args = parser.parse_args(argv)
     try:
         if bool(getattr(args, "llm_url", None)) != bool(getattr(args, "model", None)):
             raise ValueError("Supply --llm-url and --model together.")
+        if args.command == "serve-review":
+            serve(args, analyze)
+            return 0
         case = load(args.case)
         report, vectors, patch = analyze(case, args.case)
+        if args.command == "review-pack":
+            pack = capture(case, report, args.observations)
+            if args.llm_url and report["change"]:
+                pack["model_review"] = propose(report["change"], report["related_sources"], args.llm_url, args.model)
+            write_new(args.output, pack)
+            print(f"{report['decision']}  {case.entity}  {args.output}")
+            return 0
+        if args.command == "check-reviewed":
+            native = replay(case, report, vectors, json.loads(args.plan.read_text(encoding="utf-8")), args.timeout)
+            print(encode(native), end="")
+            return {"passed": 0, "failed": 1}.get(native["test"]["status"], 2)
         if args.command == "verify":
             check_bundle(args.bundle, report, vectors, patch)
             receipt = verify_patch(case.root, case.file, patch, timeout=args.timeout)

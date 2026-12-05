@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import zipfile
 from tempfile import TemporaryDirectory
 from urllib.request import urlretrieve
 
@@ -89,6 +90,33 @@ def build():
         shutil.copy(Path(__file__).with_name(name), OUT)
     shutil.copy(CASE / "test_dma_block_size.py", OUT)
     shutil.copy(CASE / "upstream/LICENSE", OUT / "Caliptra-LICENSE")
+    shutil.copy(Path(__file__).with_name("review.py"), OUT)
+    from rdl_testbridge.config import load
+    from rdl_testbridge.cli import analyze
+    from rdl_testbridge.workspace import capture
+    for name, folder in [("caliptra", CASE), ("counter", ROOT / "examples/review-counter")]:
+        config = folder / "case.toml"
+        case = load(config)
+        report, _, _ = analyze(case, config)
+        csv_file = None
+        if name == "counter":
+            csv_file = OUT / "counter-observations.csv"
+            csv_file.write_bytes(subprocess.check_output([sys.executable, str(folder / "test_count.py")]))
+            with zipfile.ZipFile(OUT / "sample-count-project.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+                for file in sorted(folder.iterdir()):
+                    if file.is_file():
+                        archive.write(file, file.name)
+                archive.write(csv_file, "observations.csv")
+        (OUT / f"{name}.review.json").write_text(json.dumps(capture(case, report, csv_file), ensure_ascii=False))
+    counts = {}
+    for rev in ("base", "head"):
+        prior = json.loads((ROOT / f"evidence/examples/caliptra/verify-{rev}.json").read_text())
+        counts[rev] = {stage: [len(prior[stage]["passed"]), len(prior[stage]["collected"])] for stage in ("baseline", "after")}
+    (OUT / "reference.json").write_text(json.dumps(counts))
+    with zipfile.ZipFile(OUT / "workbench-offline.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in sorted(OUT.rglob("*")):
+            if file.is_file() and file.name != "workbench-offline.zip" and "__pycache__" not in file.parts:
+                archive.write(file, file.relative_to(OUT))
     print("Both 12-bit circuits agree with Icarus at all 4096 inputs.")
 
 

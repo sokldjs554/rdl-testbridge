@@ -264,7 +264,7 @@ def _pytest(cwd: Path, scratch: Path, stage: str, env: dict, deadline: float) ->
     return result
 
 
-def verify_patch(root: Path, file: str, patch: str, *, timeout: int = 60) -> dict:
+def verify_patch(root: Path, file: str, patch: str, *, timeout: int = 60, revision_env: dict | None = None) -> dict:
     """Opt-in execution of trusted project tests in scratch; never applies to the caller's tree."""
     report = dict(status='error', returncode=2, stage='preflight', stdout='', baseline=None, after=None, generated_tests=[])
     try:
@@ -289,6 +289,7 @@ def verify_patch(root: Path, file: str, patch: str, *, timeout: int = 60) -> dic
             diff = scratch / 'candidate.patch'
             diff.write_bytes(patch.encode())
             env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+            env.update(revision_env or {})
             # Relative entries resolve inside each run's copy; keep project modules off the original path.
             imported = [(root / entry).resolve() for entry in env.get('PYTHONPATH', '').split(os.pathsep) if entry]
             env['PYTHONPATH'] = os.pathsep.join(str(path.relative_to(root)) for path in imported if path.is_relative_to(root))
