@@ -1,0 +1,9 @@
+[input]
+base = ["before.rdl"]
+head = ["after.rdl"]
+top = "clock_ctrl"
+[consumer]
+entity = "clock_ctrl.divider"
+file = "test_divider.py"
+callable = "check_value"
+sources = ["test_divider.py", "driver.c", "divider.csv"]

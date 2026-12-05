@@ -6,6 +6,8 @@ def _space(text):
     return " ".join(text.split())
 
 
+UNCLEAR_CONTRACT = "Changed description does not establish a new, unambiguous numeric contract."
+
 NUMBER = r"(?:0[xX][0-9a-fA-F]+|[0-9]+)"
 DOMAIN = re.compile(
     r"(?:the )?(?:supported|valid|allowed|permitted|legal) "

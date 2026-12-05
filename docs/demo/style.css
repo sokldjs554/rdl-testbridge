@@ -463,3 +463,18 @@ summary:focus-visible {
     font-size: 0.75rem;
   }
 }
+
+.hold {
+  border: 1px solid #d99c57;
+  background: #fff5e7;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 22px;
+}
+.hold h4 {
+  margin: 0.8rem 0 0.3rem;
+}
+.hold p,
+.hold code {
+  overflow-wrap: anywhere;
+}

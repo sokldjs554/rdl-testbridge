@@ -16,6 +16,7 @@ async function boot() {
     "review.py",
     "caliptra.review.json",
     "counter.review.json",
+    "pll.review.json",
   ];
   await Promise.all(
     files.map(async (name) => {
@@ -39,7 +40,7 @@ self.onmessage = async ({ data: { id, action, args } }) => {
     let result;
     if (action === "open") {
       py.runPython(`kind=args["kind"]
-contents=Path("/demo/"+kind+".review.json").read_text() if kind in ("caliptra","counter") else args["text"]
+contents=Path("/demo/"+kind+".review.json").read_text() if kind in ("caliptra","counter","pll") else args["text"]
 pack=review.load_case(contents)
 builtin=kind=="caliptra"`);
       result = evaluate(
@@ -47,12 +48,14 @@ builtin=kind=="caliptra"`);
       );
     } else if (action === "prepare") {
       py.runPython(
-        'view=review.inspect(pack,args["contract"],args["extra"],builtin)\nresult=None',
+        'view=result=None\nview=review.inspect(pack,args["contract"],args["extra"],builtin)',
       );
       result = evaluate("view");
     } else if (action === "verify") {
       py.runPython("result=review.evaluate(pack,view)");
       result = evaluate("result");
+    } else if (action === "hold") {
+      result = evaluate('review.hold_record(view,args["note"],args["events"])');
     } else if (action === "export") {
       result = evaluate(
         'review.handoff(view,result,args["decision"],args["note"],args["events"],args.get("native"))',

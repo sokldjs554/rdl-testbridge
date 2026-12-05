@@ -119,3 +119,20 @@ def test_model_proposal_is_read_only_and_blocks_unsupported_text(monkeypatch):
 def test_local_transport_only(endpoint):
     with pytest.raises(ValueError):
         ev._chat(endpoint, {})
+
+
+def test_pll_citation_advice_cannot_authorize_execution(monkeypatch):
+    from rdl_testbridge.cli import analyze
+    from rdl_testbridge.config import load
+    from rdl_testbridge.workspace import replay
+
+    path = Path(__file__).resolve().parents[1] / "examples/review-pll/case.toml"
+    case = load(path)
+    report, vectors, patch = analyze(case, path)
+    assert report["decision"] == "review" and not vectors and not patch
+    assert report["change"]["after"]["rule"] is None
+    monkeypatch.setattr(ev, "_chat", lambda endpoint, body: wire("inspect_consumer", ["E1"]))
+    advice = ev.propose(report["change"], report["related_sources"], "local", "model")
+    assert advice["status"] == "suggestion" and advice["evidence_ids"] == ["E1"]
+    with pytest.raises(ValueError, match="actionable local case"):
+        replay(case, report, vectors, {"format": "rdl-plan/1", "decision": "accepted"}, 10)

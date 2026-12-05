@@ -25,10 +25,14 @@ DEFAULT = "\n".join(s.strip() for s in (sep + tail).splitlines())
 ENTITY = "axi_dma_reg.block_size"
 
 
-def prepare(contract):
+def description(contract):
     if not contract.strip() or len(contract) > 2048 or any(c in contract for c in ('"', '\\', '\x00')):
         raise ValueError("1~2048자의 desc 본문을 입력하세요. 따옴표와 역슬래시는 사용할 수 없습니다.")
-    desc = PREFIX + contract.strip()
+    return PREFIX + contract.strip()
+
+
+def prepare(contract):
+    desc = description(contract)
     rule = _description_rule(desc, 12, BEFORE)
     if rule is None:
         raise ValueError("명세를 해석할 수 없습니다. 허용 목록 또는 범위를 명시하고 0 처리와 상한 조건이 일치하는지 확인하세요.")

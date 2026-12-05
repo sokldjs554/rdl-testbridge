@@ -129,6 +129,8 @@ function lock(value) {
   busy = value;
   for (const id of [
     "project",
+    "switch-example",
+    "save-hold",
     "import",
     "edit-save",
     "example128",
@@ -142,6 +144,7 @@ function lock(value) {
     $(id).disabled = value;
   if (localToken) {
     $("project").disabled = true;
+    $("switch-example").hidden = true;
     $("import").disabled = true;
   }
   $("run").disabled = value || !plan?.patch;
@@ -172,6 +175,7 @@ function invalidate() {
   nativeRuns = null;
   for (const tab of ["result", "deliver"])
     document.querySelector('[data-tab="' + tab + '"]').disabled = true;
+  $("hold").hidden = true;
   $("native-log").hidden = true;
   $("run").disabled = true;
   $("diff").textContent = "";
@@ -198,30 +202,72 @@ function source(title, lines) {
   d.append(s, pre);
   return d;
 }
+function showHold(v) {
+  $("hold").hidden = v.decision !== "review";
+  if ($("hold").hidden) return;
+  const spec = v.after;
+  $("hold-spec").textContent = spec.source
+    ? spec.source + ":" + (spec.rule_line || spec.line) + " · " + spec.desc
+    : v.reason;
+  $("hold-hits").replaceChildren();
+  for (const hit of v.evidence.slice(0, 3)) {
+    const line = source(hit.id + " · " + hit.path + ":" + hit.line, hit.text);
+    line.open = true;
+    $("hold-hits").append(line);
+  }
+  const advice = v.model_review;
+  const model = advice?.inference?.model;
+  $("hold-model").textContent = model
+    ? "저장된 로컬 모델 응답 · " +
+      model +
+      " · " +
+      (advice.status === "abstain"
+        ? "인용할 근거 선택을 보류했습니다."
+        : "검토할 근거로 " +
+          advice.evidence_ids.join(", ") +
+          "을 제안했습니다.")
+    : "위 근거는 소스 검색 결과입니다.";
+  $("hold-question").textContent =
+    kind === "pll"
+      ? "같은 분주값 2라도 쓰기 시점의 pll_locked 상태에 따라 결과가 달라집니다. 기존 기록에는 분주값과 허용 여부만 있습니다. 어느 클록 에지에서 잠금 상태를 읽으며, 잠금이 풀렸을 때 무엇을 관측해야 합니까?"
+      : "명세와 현재 검사만으로 기대 동작을 정할 수 없습니다. 실행 전에 확인할 상태, 관측 시점 또는 설계 의도를 기록하세요.";
+}
 async function prepare() {
   invalidate();
   notice("명세와 검사 함수를 대조하고 있습니다…");
   const v = await rpc("prepare", { contract, extra });
   plan = v;
+  showHold(v);
+  $("switch-example").textContent =
+    kind === "pll" ? "Caliptra 검증 사례 보기" : "PLL 실행 보류 사례 보기";
   $("work").hidden = false;
   $("case-kind").textContent =
     kind === "caliptra"
       ? "Caliptra · 실제 업스트림 변경 #1369"
-      : kind === "counter"
-        ? "ADC · 의도적 결함을 넣은 연습 설계"
-        : "내 프로젝트 · 로컬에서 컴파일한 명세";
+      : kind === "pll"
+        ? "PLL · 조건부 명세 연습 설계"
+        : kind === "counter"
+          ? "ADC · 의도적 결함을 넣은 연습 설계"
+          : "내 프로젝트 · 로컬에서 컴파일한 명세";
   $("case-name").textContent = v.entity;
-  $("case-mode").textContent = localToken
-    ? "로컬 pytest · RTL 실행"
-    : kind === "caliptra"
-      ? "RTL 회로 평가"
-      : "측정 기록 대조";
+  $("case-mode").textContent =
+    v.decision === "review"
+      ? "검증 실행 보류"
+      : localToken
+        ? "로컬 pytest · RTL 실행"
+        : kind === "caliptra"
+          ? "RTL 회로 평가"
+          : "측정 기록 대조";
   $("scenario").textContent =
-    kind === "caliptra"
-      ? "기존 0바이트 검사는 두 RTL 모두 통과했습니다. 새 명세가 금지한 입력을 이전 RTL이 여전히 허용하는지 확인하세요."
-      : kind === "counter"
-        ? "샘플 수의 허용 범위가 2~5에서 2~9로 넓어졌습니다. 새로 허용된 구간 안에서 실제 회로가 거부하는 값을 찾으세요."
-        : "가져온 명세에서 테스트를 생성하고, 보유한 RTL 측정 기록과 대조합니다.";
+    v.decision === "review" && kind !== "pll"
+      ? "현재 근거로는 기대 동작을 확정할 수 없습니다. 명세 원문과 관련 소스를 확인하세요."
+      : kind === "caliptra"
+        ? "기존 0바이트 검사는 두 RTL 모두 통과했습니다. 새 명세가 금지한 입력을 이전 RTL이 여전히 허용하는지 확인하세요."
+        : kind === "pll"
+          ? "분주값이 1~4여도 PLL이 잠긴 경우에만 쓸 수 있습니다. 현재 검사에는 잠금 상태 입력이 없습니다."
+          : kind === "counter"
+            ? "샘플 수의 허용 범위가 2~5에서 2~9로 넓어졌습니다. 새로 허용된 구간 안에서 실제 회로가 거부하는 값을 찾으세요."
+            : "가져온 명세에서 테스트를 생성하고, 보유한 RTL 측정 기록과 대조합니다.";
   $("delta").textContent =
     v.decision === "patch"
       ? "새 명세를 기대값으로 사용합니다. 경계값, 인접값, 이전에 허용됐던 입력을 우선 검사합니다."
@@ -263,11 +309,14 @@ async function prepare() {
   $("planned").textContent = v.patch
     ? v.vectors.length + "건 추가 · 원본 파일 쓰기 없음"
     : $("delta").textContent;
-  $("run").textContent = localToken
-    ? "계획 승인 · 로컬 pytest 실행"
-    : kind === "caliptra"
-      ? "계획 승인 · 두 RTL 검증"
-      : "계획 승인 · 측정값 대조";
+  $("run").textContent =
+    v.decision === "review"
+      ? "실행 보류 · 패치 없음"
+      : localToken
+        ? "계획 승인 · 로컬 pytest 실행"
+        : kind === "caliptra"
+          ? "계획 승인 · 두 RTL 검증"
+          : "계획 승인 · 측정값 대조";
   $("patch-note").textContent = v.patch
     ? v.file + " · SHA-256 " + v.sha.slice(0, 16)
     : v.reason;
@@ -298,7 +347,11 @@ async function prepare() {
     sources.append(
       source(hit.id + " · " + hit.path + ":" + hit.line, hit.text),
     );
-  log("계획 생성");
+  log(
+    v.decision === "review"
+      ? "자동 판정 보류 · 패치 생성과 실행 차단"
+      : "계획 생성",
+  );
   notice(
     v.patch
       ? "검증 계획이 준비됐습니다. 입력과 대상을 확인하고 실행하세요."
@@ -314,6 +367,7 @@ async function openProject(next, text = null) {
   events = [];
   extra = [];
   $("note").value = "";
+  $("hold-note").value = "";
   $("manual").value = "";
   $("edit").open = false;
   kind = next;
@@ -497,6 +551,14 @@ function renderEvents() {
     $("events").append(li);
   }
 }
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
 async function handoff(decision) {
   const note = $("note").value.trim();
   if (decision === "rejected" && !note) throw Error("반려 사유를 입력하세요.");
@@ -511,13 +573,11 @@ async function handoff(decision) {
     native: nativeRuns,
     events: [...events, entry],
   });
-  const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)),
-    url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = plan.entity + "-" + decision + ".zip";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+  download(
+    new Blob([bytes], { type: "application/zip" }),
+    plan.entity + "-" + decision + ".zip",
+  );
   events.push(entry);
   renderEvents();
   notice("검토 묶음을 저장했습니다. 로컬 재검증 명령은 사용 안내에 있습니다.");
@@ -525,6 +585,28 @@ async function handoff(decision) {
 document
   .querySelectorAll("[data-tab]")
   .forEach((b) => (b.onclick = () => selectTab(b.dataset.tab)));
+$("switch-example").onclick = () =>
+  action(() => openProject(kind === "pll" ? "caliptra" : "pll"));
+$("save-hold").onclick = () =>
+  action(async () => {
+    const entry = {
+      time: new Date().toISOString(),
+      action: "담당자 확인 요청 기록",
+      patch_sha256: null,
+    };
+    const record = await rpc("hold", {
+      note: $("hold-note").value,
+      events: [...events, entry],
+    });
+    download(
+      new Blob([JSON.stringify(record, null, 2)], { type: "application/json" }),
+      plan.entity + "-hold.json",
+    );
+    events.push(entry);
+    notice(
+      "보류 사유와 질문을 저장했습니다. 패치 생성과 실행은 보류 상태입니다.",
+    );
+  });
 $("project").onchange = () => action(() => openProject($("project").value));
 $("import").onclick = () => $("pack").click();
 $("pack").onchange = () =>

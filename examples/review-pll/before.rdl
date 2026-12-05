@@ -1,0 +1,6 @@
+addrmap clock_ctrl {
+    reg {
+        desc = "Valid values are 1 through 4.";
+        field { sw = rw; hw = r; } value[3];
+    } divider;
+};

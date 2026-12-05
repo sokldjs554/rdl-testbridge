@@ -1,0 +1,6 @@
+addrmap clock_ctrl {
+    reg {
+        desc = "Valid values are 1 through 4 only when pll_locked is asserted.";
+        field { sw = rw; hw = r; } value[3];
+    } divider;
+};

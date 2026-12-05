@@ -10,7 +10,7 @@ from systemrdl.node import AddressableNode, FieldNode, Node, RegNode, SignalNode
 from systemrdl.rdltypes import PropertyReference, UserEnum, UserStruct
 
 from .config import validate_sources
-from .rules import _description_rule, _space
+from .rules import UNCLEAR_CONTRACT, _description_rule, _space
 
 
 RESERVED = re.compile(r"(?:reserved|rsvd)\d*", re.I)
@@ -166,7 +166,7 @@ def _classify(old, new, before, after, structural):
         return "cosmetic", "Description whitespace changed."
     if not new.encoding and after["rule"] is not None and before["rule"] != after["rule"]:
         return "actionable", "New description declares an explicit numeric value domain."
-    return "review", "Changed description does not establish a new, unambiguous numeric contract."
+    return "review", UNCLEAR_CONTRACT
 
 
 def compare(base: list[Path], head: list[Path], top: str | None = None,

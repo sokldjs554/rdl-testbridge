@@ -94,7 +94,8 @@ def build():
     from rdl_testbridge.config import load
     from rdl_testbridge.cli import analyze
     from rdl_testbridge.workspace import capture
-    for name, folder in [("caliptra", CASE), ("counter", ROOT / "examples/review-counter")]:
+    for name, folder in [("caliptra", CASE), ("counter", ROOT / "examples/review-counter"),
+                         ("pll", ROOT / "examples/review-pll")]:
         config = folder / "case.toml"
         case = load(config)
         report, _, _ = analyze(case, config)
@@ -107,7 +108,13 @@ def build():
                     if file.is_file():
                         archive.write(file, file.name)
                 archive.write(csv_file, "observations.csv")
-        (OUT / f"{name}.review.json").write_text(json.dumps(capture(case, report, csv_file), ensure_ascii=False))
+        pack = capture(case, report, csv_file)
+        if name == "pll":
+            recorded = json.loads((ROOT / "evidence/examples/pll/model-review.json").read_text())
+            if any(recorded[k] != report[k] for k in ("entity", "input_sha256", "related_sources")):
+                raise ValueError("PLL evidence changed. Re-run the local model review.")
+            pack["model_review"] = recorded["model_review"]
+        (OUT / f"{name}.review.json").write_text(json.dumps(pack, ensure_ascii=False))
     counts = {}
     for rev in ("base", "head"):
         prior = json.loads((ROOT / f"evidence/examples/caliptra/verify-{rev}.json").read_text())

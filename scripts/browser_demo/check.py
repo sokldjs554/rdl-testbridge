@@ -51,6 +51,23 @@ def workbench():
             with zipfile.ZipFile(io.BytesIO(base64.b64decode(data))) as archive:
                 assert ("tests.patch" in archive.namelist()) == (decision == "accepted")
                 assert json.loads(archive.read("plan.json"))["extra"] == [gap]
+    held_pack = load("pll")
+    held = review.inspect(held_pack, "", [], False)
+    assert held["decision"] == "review" and not held.get("patch") and not held.get("vectors")
+    note = "Which edge samples pll_locked?"
+    receipt = review.hold_record(held, note, [])
+    assert receipt["reviewer_note"] == note and receipt["executed"] is False and receipt["inputs"] == held["inputs"]
+    for attempt in (lambda: review.evaluate(held_pack, held),
+                    lambda: review.handoff(held, {"rows": []}, "accepted", "", []),
+                    lambda: review.hold_record(held, " ", [])):
+        try:
+            attempt()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("A held case allowed an invalid action")
+    changed = review.inspect(load("caliptra"), "Allowed values are 4 and 8 only when ready.", [512], True)
+    assert changed["decision"] == "review" and not changed.get("patch")
     pack = load("counter")
     pack["measurements"] = [[4, True, None]]
     sparse = review.evaluate(pack, review.inspect(pack, "", [], False))

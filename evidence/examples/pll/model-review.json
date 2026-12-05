@@ -1,0 +1,65 @@
+{
+  "entity": "clock_ctrl.divider",
+  "input_sha256": {
+    "after.rdl": "5b3b5f0a0a75488e5ec5123ffc43a14a0cb0ed44a558487834c6d2e43eeb42e5",
+    "before.rdl": "9ff641e7ddb546371d1ea7d04cace862994ee24810e4bc9d596ecfc6f4a37a77",
+    "case.toml": "d8c34adc8066229a04c6e1993bd5e03ff3b808ae40e98f5788a09e58dbfac201",
+    "divider.csv": "53911d1bdd485be7f77a2e22649c4937bdfae32ce5c3e8a479d9a0f9bf3ea043",
+    "driver.c": "5913507f83b4023867af3e7b895db9b83c7218639c95a17fadc7ff76c74eb7fe",
+    "test_divider.py": "cc9e189365941ca919f69d6f75b8f126e2cf11382243d2c40aaa026c47c3c9fd"
+  },
+  "related_sources": [
+    {
+      "id": "E1",
+      "kind": "reference",
+      "line": 4,
+      "path": "driver.c",
+      "score": 7,
+      "text": "*divider = value;"
+    },
+    {
+      "id": "E2",
+      "kind": "reference",
+      "line": 8,
+      "path": "test_divider.py",
+      "score": 7,
+      "text": "samples = {int(row[\"divider\"]): int(row[\"accepted\"]) for row in csv.DictReader(stream)}"
+    },
+    {
+      "id": "E3",
+      "kind": "reference",
+      "line": 1,
+      "path": "divider.csv",
+      "score": 5,
+      "text": "divider,accepted"
+    },
+    {
+      "id": "E4",
+      "kind": "reference",
+      "line": 3,
+      "path": "driver.c",
+      "score": 5,
+      "text": "void set_clock_divider(volatile uint32_t *divider, uint32_t value) {"
+    },
+    {
+      "id": "E5",
+      "kind": "reference",
+      "line": 7,
+      "path": "test_divider.py",
+      "score": 5,
+      "text": "with Path(__file__).with_name(\"divider.csv\").open() as stream:"
+    }
+  ],
+  "model_review": {
+    "action": null,
+    "evidence_ids": [],
+    "inference": {
+      "completion_tokens": 33,
+      "latency_ms": 2773,
+      "model": "Qwen3-0.6B-Q4_K_M",
+      "prompt_tokens": 486
+    },
+    "reason": "model_abstained",
+    "status": "abstain"
+  }
+}

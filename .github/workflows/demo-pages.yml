@@ -8,6 +8,8 @@ on:
       - 'src/rdl_testbridge/**'
       - 'examples/caliptra/**'
       - 'examples/review-counter/**'
+      - 'examples/review-pll/**'
+      - 'evidence/examples/pll/**'
       - '.github/workflows/demo-pages.yml'
   workflow_dispatch:
 

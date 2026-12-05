@@ -72,11 +72,18 @@ def inspect(pack, contract, extra, builtin):
         return view
     rule = h["rule"]
     if builtin:
-        proposed = adapter.prepare(contract)
-        view["rdl"] = proposed["rdl"] if contract != adapter.DEFAULT else adapter.HEAD
-        rule = _description_rule(adapter.PREFIX + contract, h["width"], adapter.BEFORE)
-        view["after"].update(desc=adapter.PREFIX + contract, rule=rule)
+        desc = adapter.description(contract)
+        rule = _description_rule(desc, h["width"], adapter.BEFORE)
+        view["rdl"] = (adapter.HEAD[:adapter.MATCH.start(2)] + desc + adapter.HEAD[adapter.MATCH.end(2):]
+                       if contract != adapter.DEFAULT else adapter.HEAD)
+        view["after"].update(desc=desc, rule=rule)
         view["inputs"][h["source"]] = digest(view["rdl"])
+        if rule is None:
+            if re.search(r"\b(?:only (?:if|when)|unless|depends on the state)\b", contract, re.I):
+                view.update(decision="review", reason="조건부 명세에는 값 외의 상태 근거가 필요합니다.",
+                            model_review=None)
+                return view
+            raise ValueError("명세를 해석할 수 없습니다. 허용 목록 또는 범위와 0 처리 및 상한 조건을 확인하세요.")
     vectors = select_vectors(rule, h["width"], pack["observed_accepts"], prior_rule=b.get("rule"))
     selected = {row["value"] for row in vectors}
     if len(extra) > 256:
@@ -132,7 +139,7 @@ def evaluate(pack, view):
 
 
 def handoff(view, results, decision, note, events, native=None):
-    if decision not in {"accepted","rejected"} or not results:
+    if view["decision"] != "patch" or not view.get("patch") or decision not in {"accepted","rejected"} or not results:
         raise ValueError("검증 후 채택 또는 반려를 선택하세요.")
     ticket = {"format":"rdl-plan/1","entity":view["entity"],"target":view["file"],"inputs":view["inputs"],
               "extra":view["extra"],"patch_sha256":view["sha"],"decision":decision,"note":note}
@@ -150,3 +157,14 @@ def handoff(view, results, decision, note, events, native=None):
         if view.get("rdl"):
             out.writestr("axi_dma_reg.rdl",view["rdl"])
     return base64.b64encode(buf.getvalue()).decode()
+
+
+def hold_record(view, note, events):
+    if view["decision"] != "review" or view.get("patch"):
+        raise ValueError("검토 보류 상태에서만 기록할 수 있습니다.")
+    if not isinstance(note, str) or not 0 < len(note.strip()) <= 1500:
+        raise ValueError("추가로 확인할 조건을 1~1500자로 입력하세요.")
+    return {"format": "rdl-hold/1", "decision": "review", "entity": view["entity"],
+            "reason": view["reason"], "spec": view["after"], "inputs": view["inputs"],
+            "sources": view["evidence"], "model_review": view["model_review"],
+            "patch_sha256": None, "executed": False, "reviewer_note": note.strip(), "events": events}
