@@ -15,6 +15,8 @@ with sync_playwright() as pw:
         expect(p.locator('#proposal-brief')).to_contain_text('20개')
         expect(p.locator('#coverage-brief')).to_contain_text('패치에서 빠진 값')
         assert p.locator('#coverage-brief').bounding_box()['y'] < 860
+        p.click('#open-plan')
+        expect(p.locator('#run-plan')).to_be_focused()
         def verify():
             p.click('#dry')
             p.click('#approve')

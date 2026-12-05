@@ -199,6 +199,7 @@ function lock(value) {
   for (const id of [
     "project",
     "switch-example",
+    "open-plan",
     "save-hold",
     "import",
     "edit-save",
@@ -308,6 +309,7 @@ function showHold(v) {
 }
 function showIntro(defaultDma, vectors = []) {
   $("review-brief").hidden = !defaultDma;
+  $("open-plan").hidden = !defaultDma;
   $("intro-kind").textContent = defaultDma ? "Caliptra DMA · 명세 변경 검토" : "설계 · 검증 / 실행 콘솔";
   $("intro-title").textContent = defaultDma ? "이전 RTL은 금지된 DMA 길이도 허용할까요?" : "RTL 검증 콘솔";
   $("intro-lead").textContent = defaultDma
@@ -690,6 +692,11 @@ async function handoff(decision) {
 document
   .querySelectorAll("[data-tab]")
   .forEach((b) => (b.onclick = () => selectTab(b.dataset.tab)));
+$("open-plan").onclick = () => {
+  selectTab("plan");
+  $("run-plan").focus({preventScroll:true});
+  $("run-plan").scrollIntoView({block:"start"});
+};
 $("switch-example").onclick = () =>
   action(() => openProject(kind === "pll" ? "caliptra" : "pll"));
 $("save-hold").onclick = () =>
