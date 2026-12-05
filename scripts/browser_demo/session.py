@@ -30,6 +30,8 @@ class Session:
                             "detail": detail})
 
     def plan(self, manifest, actionable):
+        if self.run.get("approved_by") and self.manifest != manifest:
+            self.record("engineer", "supersede", "Changed plan; prior approval applies only to " + str(self.manifest.get("patch") or self.run["digest"]))
         self.manifest = manifest
         self.run = {"id": uuid4().hex, "parent": self.run.get("id"), "created_by": "engineer", "status": "proposed" if actionable else "held",
                     "digest": None, "dry_run_by": None, "approved_by": None}

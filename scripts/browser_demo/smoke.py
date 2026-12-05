@@ -2,13 +2,14 @@
 import json
 import os
 import sys
+from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright, expect
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--disable-dev-shm-usage'])
     for width in (1280,390):
         p=b.new_page(viewport={'width':width,'height':860})
         p.on('pageerror',lambda e:print('page error',e,flush=True))
-        p.goto(sys.argv[1])
+        p.goto(urljoin(sys.argv[1], "console.html"))
         p.set_default_timeout(20000)
         expect(p.locator('#dry')).to_be_visible(timeout=90000)
         expect(p.locator('#intro-title')).to_contain_text('금지된 DMA 길이')

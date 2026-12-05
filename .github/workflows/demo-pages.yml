@@ -11,6 +11,8 @@ on:
       - 'examples/caliptra/**'
       - 'examples/review-counter/**'
       - 'examples/review-pll/**'
+      - 'evidence/examples/caliptra/**'
+      - 'evidence/integration/**'
       - 'evidence/examples/pll/**'
       - '.github/workflows/demo-pages.yml'
   workflow_dispatch:
@@ -46,6 +48,7 @@ jobs:
           python -m http.server 8910 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
+          python scripts/browser_demo/smoke_reviewer.py http://127.0.0.1:8910/
           python scripts/browser_demo/smoke.py http://127.0.0.1:8910/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -1,4 +1,5 @@
 """Build a self-contained Pages site and cross-check both synthesized predicates."""
+import difflib
 import hashlib
 import importlib.util
 import json
@@ -63,6 +64,7 @@ def build():
     spec.loader.exec_module(native)
     manifest = {row["local"]: row["sha256"] for row in json.loads((CASE / "upstream/manifest.json").read_text())}
     circuits = {}
+    observations = {}
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
         for rev in ("base", "head"):
@@ -71,6 +73,7 @@ def build():
             assert hashlib.sha256(rtl).hexdigest() == manifest[rel]
             circuits[rev] = circuit(work, rtl.decode())
             ref = native.accepted_values(rev)
+            observations[rev] = sorted(ref)
             if any(measure(circuits[rev], v) != (v in ref) for v in range(4096)):
                 raise ValueError(f"Netlist differs from Icarus for {rev}")
             shutil.copyfile(CASE / f"upstream/{rev}/axi_dma_reg.rdl", OUT / f"{rev}.rdl")
@@ -130,6 +133,36 @@ def build():
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     (OUT / "build.json").write_text(json.dumps({"revision": revision}))
 
+    def source_diff(base, head):
+        return list(difflib.unified_diff(base.read_text().splitlines(), head.read_text().splitlines(),
+                                         "base/" + base.name, "head/" + head.name, n=1, lineterm=""))
+
+    evidence = ROOT / "evidence/integration"
+    receipt = json.loads((evidence / "runs/caliptra-reference.json").read_text())
+    plan = receipt["plan"]
+    caliptra = json.loads((OUT / "caliptra.review.json").read_text())
+    # Never pair an old score with a different patch or a different predicate.
+    assert plan["patch_sha256"] == caliptra["assessment"]["patch_sha256"] == receipt["result"]["patch_sha256"]
+    for name, digest in plan["input_hashes"].items():
+        assert hashlib.sha256((CASE / name).read_bytes()).hexdigest() == digest
+    snapshots = {rev: [len(receipt["result"]["revisions"][rev]["after"][key]) for key in ("passed", "collected")]
+                 for rev in ("base", "head")}
+    pll = ROOT / "examples/review-pll"
+    evaluation = json.loads((evidence / "agent-vllm.json").read_text())
+    rejected = next(row for row in evaluation["cases"] if row["id"] == "R2")
+    question = next(row["request"] for row in json.loads((evidence / "retrieval-cases.json").read_text()) if row["id"] == "R2")
+    baseline_patch = (ROOT / "evidence/examples/caliptra/tests.patch").read_text()
+    assert hashlib.sha256(baseline_patch.encode()).hexdigest() == plan["patch_sha256"]
+    assessment = caliptra["assessment"]
+    preview = {"entity": assessment["entity"], "file": assessment["consumer"], "after": assessment["change"]["after"],
+               "evidence": assessment["related_sources"], "patch": baseline_patch, "sha": plan["patch_sha256"],
+               "vectors": [{"value": int(v, 16)} for v in re.findall(r"^\+    result = check_value\((0x[0-9a-f]+),", baseline_patch, re.M)]}
+    data = {"preview": preview, "revision": revision, "observations": observations, "record": {"id": receipt["id"], "scores": snapshots,
+            "sha": plan["patch_sha256"], "reviewer": receipt["approved_by"]},
+            "rule": caliptra["assessment"]["change"]["after"]["rule"], "width": caliptra["assessment"]["change"]["after"]["width"],
+            "diff": source_diff(CASE / "upstream/base/axi_dma_reg.rdl", CASE / "upstream/head/axi_dma_reg.rdl"),
+            "pll_diff": source_diff(pll / "before.rdl", pll / "after.rdl"), "question": question, "trace": rejected}
+    (OUT / "reviewer-data.json").write_text(json.dumps(data, ensure_ascii=False))
     with zipfile.ZipFile(OUT / "workbench-offline.zip", "w", zipfile.ZIP_DEFLATED) as archive:
         for file in sorted(OUT.rglob("*")):
             if file.is_file() and file.name != "workbench-offline.zip" and "__pycache__" not in file.parts:
